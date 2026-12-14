@@ -1,0 +1,4 @@
+services:
+  stellar:
+    image: stellar/quickstart:testing@sha256:72bdd3ee7eb2e5be3cde78bdb7229194532f5c0b4bb05f0aa85ecda65f3fd113
+    command: ["--local", "--enable-soroban-rpc", "--limits", "testnet"]

@@ -1,0 +1,19 @@
+{
+  "reviewed_at": "2026-08-31",
+  "quickstart": {
+    "image": "stellar/quickstart:testing@sha256:72bdd3ee7eb2e5be3cde78bdb7229194532f5c0b4bb05f0aa85ecda65f3fd113",
+    "tag": "testing",
+    "index_digest": "sha256:72bdd3ee7eb2e5be3cde78bdb7229194532f5c0b4bb05f0aa85ecda65f3fd113",
+    "platforms": {
+      "linux/amd64": "sha256:ebfad5a92beab10563cbfd455624c6d58d270f084ab00e9c65fb436ecb91f666",
+      "linux/arm64": "sha256:ee965463adb008764e52e3b8bc4934de0720daa5bb94a42382c5d740dfdb9860"
+    }
+  },
+  "stellar_cli": "27.0.0",
+  "node": "20",
+  "stellar_sdk": "14.1.1",
+  "smoke_limits": "unlimited",
+  "assurance_limits": "testnet",
+  "debug_limits": "unlimited",
+  "network_passphrase": "Standalone Network ; February 2017"
+}

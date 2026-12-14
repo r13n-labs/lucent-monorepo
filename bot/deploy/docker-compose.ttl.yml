@@ -1,0 +1,52 @@
+services:
+  ttl-bot:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: lucent-ttl-bot:dev
+    command: ["node", "dist/entrypoints/ttl-main.js"]
+    restart: unless-stopped
+    init: true
+    stop_grace_period: "${TTL_STOP_GRACE_PERIOD:-3m}"
+    env_file:
+      - path: "${LUCENT_TTL_ENV_FILE:-../.env.ttl}"
+        required: true
+    environment:
+      LUCENT_DEPLOYMENT_FILE: /config/deployment.json
+      TTL_DATA_PATH: /data/lucent-ttl.sqlite
+      TTL_HOST: 0.0.0.0
+      TTL_PORT: 3002
+    ports:
+      - "127.0.0.1:${TTL_HOST_PORT:-3002}:3002"
+    volumes:
+      - ttl-data:/data
+      - "${LUCENT_TTL_DEPLOYMENT_FILE_HOST:?set LUCENT_TTL_DEPLOYMENT_FILE_HOST}:/config/deployment.json:ro"
+      - "${LUCENT_TTL_SECRETS_DIR_HOST:?set LUCENT_TTL_SECRETS_DIR_HOST}:/run/secrets/lucent-ttl:ro"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3002/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  ttl-data:

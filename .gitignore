@@ -1,0 +1,18 @@
+# Rust's output directory
+target
+node_modules/
+.DS_Store
+
+# Local settings
+.soroban
+.stellar
+
+# Local deployment configuration (never commit credentials or signer aliases).
+.env
+.env.*
+!.env.example
+.env*.local
+deployments/*.signing/
+
+# Local working notes and decision records.
+/.local/

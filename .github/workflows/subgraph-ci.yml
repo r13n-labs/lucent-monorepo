@@ -1,0 +1,75 @@
+# Subgraph checks.
+#
+# codegen/typecheck/test/build previously ran only inside subgraph/Dockerfile,
+# so a break was caught when someone built the production image rather than on
+# the PR that caused it. This runs the same commands as a PR gate.
+name: Subgraph
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "subgraph/**"
+      - ".github/workflows/subgraph-ci.yml"
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - "subgraph/**"
+      - ".github/workflows/subgraph-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subgraph-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  subgraph:
+    name: Codegen, typecheck, test, build, and image check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: subgraph/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix subgraph ci --ignore-scripts
+
+      # The address book is gitignored, and codegen and the manifest both read
+      # it. Generate the testnet one from the committed deployment manifest.
+      - name: Generate the address book
+        run: npm --prefix subgraph run config:testnet
+
+      # src/types is generated, not committed, so this must precede typecheck.
+      - name: Generate entity types
+        run: npm --prefix subgraph run codegen
+
+      - name: Typecheck
+        run: npm --prefix subgraph run typecheck
+
+      - name: Test
+        run: npm --prefix subgraph run test
+
+      - name: Build
+        run: npm --prefix subgraph run build
+
+      # The image patches the node's ledger fetch; this checks the patch against
+      # the upstream modules actually in the pinned image.
+      - name: Build the indexer image
+        run: docker build -t lucent-subgraph:ci subgraph
+
+      - name: Check the ledger fetch against the upstream node
+        run: >-
+          docker run --rm --entrypoint node
+          -v "$PWD/subgraph/docker/ledger-fetch-contract.cjs:/check.cjs:ro"
+          lucent-subgraph:ci /check.cjs

@@ -1,0 +1,13 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Lucent">
+  <defs>
+    <linearGradient id="lt" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#8aa6ff"/></linearGradient>
+    <linearGradient id="lr" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0%" stop-color="#eef4ff"/><stop offset="100%" stop-color="#c08cff"/></linearGradient>
+    <linearGradient id="lb" x1="0.5" y1="1" x2="0.5" y2="0"><stop offset="0%" stop-color="#bfa9ff"/><stop offset="100%" stop-color="#7affd0"/></linearGradient>
+    <linearGradient id="ll" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0%" stop-color="#a9dcff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+  </defs>
+  <path d="M32 3 L24 24 L32 32 Z" fill="url(#lt)"/><path d="M32 3 L32 32 L40 24 Z" fill="url(#lt)" opacity="0.7"/>
+  <path d="M61 32 L40 24 L32 32 Z" fill="url(#lr)"/><path d="M61 32 L32 32 L40 40 Z" fill="url(#lr)" opacity="0.7"/>
+  <path d="M32 61 L40 40 L32 32 Z" fill="url(#lb)"/><path d="M32 61 L32 32 L24 40 Z" fill="url(#lb)" opacity="0.7"/>
+  <path d="M3 32 L24 40 L32 32 Z" fill="url(#ll)"/><path d="M3 32 L32 32 L24 24 Z" fill="url(#ll)" opacity="0.7"/>
+  <circle cx="32" cy="32" r="2.6" fill="#ffffff"/>
+</svg>

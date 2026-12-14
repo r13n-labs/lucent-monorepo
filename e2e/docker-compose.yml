@@ -1,0 +1,25 @@
+# Local Stellar network for Lucent e2e journeys.
+# Horizon + Friendbot + Soroban RPC on port 8000.
+#
+# Default / CI smoke uses unlimited Soroban limits. A digest-pinned
+# `testing` image plus testnet-shaped limits trapped existing
+# adjust_trove / provide after a successful simulation
+# (InvokeHostFunction Trapped). Pin + testnet: docker-compose.assurance.yml.
+services:
+  stellar:
+    image: stellar/quickstart:testing
+    container_name: lucent-e2e-stellar
+    ports:
+      - "8000:8000"
+      - "11626:11626"
+    command: ["--local", "--enable-soroban-rpc", "--limits", "unlimited"]
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -sf http://localhost:8000/ || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s

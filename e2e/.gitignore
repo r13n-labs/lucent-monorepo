@@ -1,0 +1,7 @@
+node_modules/
+.local/
+.local-shutdown/
+dist/
+*.log
+.DS_Store
+bindings/**/node_modules/

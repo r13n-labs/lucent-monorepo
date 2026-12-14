@@ -1,0 +1,64 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0e1c34"></stop>
+      <stop offset="55%" stop-color="#071021"></stop>
+      <stop offset="100%" stop-color="#04070e"></stop>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7cc3ff" stop-opacity="0.6"></stop>
+      <stop offset="55%" stop-color="#3b9eff" stop-opacity="0.16"></stop>
+      <stop offset="100%" stop-color="#3b9eff" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="fTop" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#ffffff"></stop>
+      <stop offset="55%" stop-color="#c7e2ff"></stop>
+      <stop offset="100%" stop-color="#7e9bff"></stop>
+    </linearGradient>
+    <linearGradient id="fRight" x1="1" y1="0.5" x2="0" y2="0.5">
+      <stop offset="0%" stop-color="#f0f6ff"></stop>
+      <stop offset="55%" stop-color="#a7b8ff"></stop>
+      <stop offset="100%" stop-color="#c08cff"></stop>
+    </linearGradient>
+    <linearGradient id="fBottom" x1="0.5" y1="1" x2="0.5" y2="0">
+      <stop offset="0%" stop-color="#d9c6ff"></stop>
+      <stop offset="50%" stop-color="#7affd0"></stop>
+      <stop offset="100%" stop-color="#d6ecff"></stop>
+    </linearGradient>
+    <linearGradient id="fLeft" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#a9dcff"></stop>
+      <stop offset="55%" stop-color="#d6ecff"></stop>
+      <stop offset="100%" stop-color="#ffffff"></stop>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"></stop>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"></rect>
+  <circle cx="256" cy="252" r="205" fill="url(#glow)"></circle>
+
+  
+  <g>
+    
+    <path d="M256 60 L204 204 L256 256 Z" fill="url(#fTop)"></path>
+    <path d="M256 60 L256 256 L308 204 Z" fill="url(#fTop)" opacity="0.72"></path>
+    
+    <path d="M452 256 L308 204 L256 256 Z" fill="url(#fRight)"></path>
+    <path d="M452 256 L256 256 L308 308 Z" fill="url(#fRight)" opacity="0.72"></path>
+    
+    <path d="M256 452 L308 308 L256 256 Z" fill="url(#fBottom)"></path>
+    <path d="M256 452 L256 256 L204 308 Z" fill="url(#fBottom)" opacity="0.72"></path>
+    
+    <path d="M60 256 L204 308 L256 256 Z" fill="url(#fLeft)"></path>
+    <path d="M60 256 L256 256 L204 204 Z" fill="url(#fLeft)" opacity="0.72"></path>
+
+    
+    <circle cx="256" cy="256" r="20" fill="#ffffff" opacity="0.28"></circle>
+    <circle cx="256" cy="256" r="10" fill="#ffffff"></circle>
+  </g>
+
+  
+  <path d="M256 60 L308 204 L452 256 L308 308 L256 452 L204 308 L60 256 L204 204 Z" fill="none" stroke="url(#sheen)" stroke-width="2.5" stroke-opacity="0.55"></path>
+</svg>

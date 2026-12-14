@@ -1,0 +1,14 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.scripts.json
+!project.ts
+!schema.graphql
+!src/
+!src/**
+!scripts/
+!scripts/**
+!docker/stellar-ledger-fetch.cjs
+!docker/upstream.sha256
+src/test/

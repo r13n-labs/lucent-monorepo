@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+  "contracts/*",
+]
+
+[workspace.dependencies]
+soroban-sdk = "=26.1.1"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+# The trove NFT renderer builds a ~220 KB document on every `token_uri` read.
+# Soroban meters 67 fuel per Wasm call, and "z" barely inlines, so the read
+# costs ~3.5x more instructions; "s" still fits the 128 KiB contract limit.
+[profile.release.package.trove-nft-renderer]
+opt-level = "s"
+
+# For more information about this profile see https://soroban.stellar.org/docs/basic-tutorials/logging#cargotoml-profile
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true

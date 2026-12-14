@@ -1,0 +1,30 @@
+[package]
+name = "lucent-lens"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+protocol-shared = { path = "../shared" }
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+protocol-shared = { path = "../shared", features = ["testutils"] }
+soroban-sdk = { workspace = true, features = ["testutils"] }
+active-pool = { path = "../active-pool" }
+branch-manager = { path = "../branch-manager" }
+branch-registration-coordinator = { path = "../branch-registration-coordinator" }
+borrower-operations = { path = "../borrower-operations" }
+coll-surplus-pool = { path = "../coll-surplus-pool" }
+collateral-registry = { path = "../collateral-registry" }
+default-pool = { path = "../default-pool" }
+stability-pool = { path = "../stability-pool" }
+sorted-troves = { path = "../sorted-troves" }
+star-usd-controller = { path = "../star-usd-controller" }
+trove-manager = { path = "../trove-manager" }
+trove-nft = { path = "../trove-nft" }
+xlm-usd-test-oracle = { path = "../xlm-usd-test-oracle" }

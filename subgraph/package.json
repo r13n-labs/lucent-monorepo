@@ -1,0 +1,41 @@
+{
+  "name": "@lucent/subgraph",
+  "version": "0.1.0",
+  "description": "SubQuery indexer for the Lucent (starUSD) Soroban protocol",
+  "main": "dist/index.js",
+  "private": true,
+  "scripts": {
+    "config:local": "tsx scripts/sync-deployment.ts local",
+    "config:testnet": "tsx scripts/sync-deployment.ts testnet",
+    "config:mainnet": "tsx scripts/sync-deployment.ts mainnet",
+    "codegen": "subql codegen",
+    "build": "subql build",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "start:docker": "docker compose up --remove-orphans",
+    "stop:docker": "docker compose down",
+    "verify:reads": "node scripts/verify-reads.mjs",
+    "verify:graphql": "node scripts/verify-graphql.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "resolutions": {
+    "ipfs-unixfs": "6.0.6"
+  },
+  "dependencies": {
+    "@stellar/stellar-base": "14.1.0",
+    "@subql/common-stellar": "4.6.0",
+    "@subql/types-stellar": "5.2.0",
+    "@stellar/stellar-sdk": "14.6.1",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "@subql/cli": "6.6.3",
+    "@subql/testing": "2.3.1",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.23.13",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "profile_schema_version": 2,
+  "name": "native-xlm-reflector-redstone",
+  "network": "public",
+  "collateral": "native_xlm",
+  "price_feed": {
+    "kind": "production_sep40",
+    "notes": [
+      "Mainnet price-feed configuration only; no approved mainnet risk parameters or deployment implied.",
+      "Reflector 720 seconds; RedStone 12.5 hours; inclusive 2% redemption band."
+    ],
+    "primary": {
+      "oracle": "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN",
+      "expected_base": "USD",
+      "query_asset": {
+        "Other": "XLM"
+      },
+      "decimals": "14",
+      "max_age": "720"
+    },
+    "secondary": {
+      "oracle": "CBMGLKUQZVSAIL5CPDDAWSUY7MAKXISHMOZEVLMBUWBMFGHRJSR4WYRF",
+      "expected_base": "USD",
+      "query_asset": {
+        "Stellar": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+      },
+      "decimals": "8",
+      "max_age": "45000"
+    }
+  }
+}

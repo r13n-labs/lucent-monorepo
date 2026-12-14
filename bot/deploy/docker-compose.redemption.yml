@@ -1,0 +1,52 @@
+services:
+  redemption-bot:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: lucent-redemption-bot:dev
+    command: ["node", "dist/entrypoints/redemption-main.js"]
+    restart: unless-stopped
+    init: true
+    stop_grace_period: "${REDEMPTION_STOP_GRACE_PERIOD:-3m}"
+    env_file:
+      - path: "${LUCENT_REDEMPTION_ENV_FILE:-../.env.redemption}"
+        required: true
+    environment:
+      LUCENT_DEPLOYMENT_FILE: /config/deployment.json
+      REDEMPTION_DATA_PATH: /data/lucent-redemption.sqlite
+      REDEMPTION_HOST: 0.0.0.0
+      REDEMPTION_PORT: 3001
+    ports:
+      - "127.0.0.1:${REDEMPTION_HOST_PORT:-3001}:3001"
+    volumes:
+      - redemption-data:/data
+      - "${LUCENT_REDEMPTION_DEPLOYMENT_FILE_HOST:?set LUCENT_REDEMPTION_DEPLOYMENT_FILE_HOST}:/config/deployment.json:ro"
+      - "${LUCENT_REDEMPTION_SECRETS_DIR_HOST:?set LUCENT_REDEMPTION_SECRETS_DIR_HOST}:/run/secrets/lucent-redemption:ro"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  redemption-data:

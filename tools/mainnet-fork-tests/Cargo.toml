@@ -1,0 +1,14 @@
+[package]
+name = "mainnet-fork-tests"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Replay historical and dual-oracle mainnet fixtures on the Protocol-29 host.
+# The deployable workspace stays on SDK 26, compatible with the released
+# OpenZeppelin Stellar crates; this is not a current-network resource certificate.
+[workspace]
+
+[dev-dependencies]
+soroban-sdk = { version = "=29.0.1", features = ["testutils"] }
+soroban-ledger-snapshot = "=29.0.1"

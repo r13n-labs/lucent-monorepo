@@ -1,0 +1,85 @@
+# Local Lucent indexer stack: Postgres + subql-node-stellar + GraphQL.
+#
+# The node runs with --unsafe so mappings can reach `unsafeSorobanApi` for the
+# bootstrap and reconciliation contract reads (src/chain/). Everything outside
+# src/chain/ is a pure function of the event stream.
+#
+# Endpoints come from src/config/generated/addresses.json, written by
+# `npm run config:local` (or config:testnet). For the local Quickstart chain
+# started by e2e/docker-compose.yml, host.docker.internal reaches port 8000.
+#
+# Image pinned to v6.2.0, not v6.2.1: npm published @subql/node-stellar@6.2.1
+# (see project.ts's runner.node.version) but no matching v6.2.1 image was ever
+# pushed to Docker Hub (checked the registry directly) — only v6.2.0 and
+# earlier exist. `docker compose up` fails outright against v6.2.1. Re-check
+# Docker Hub before bumping either pin; they need to move together.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lucent-subgraph-db
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - .data/postgres:/var/lib/postgresql/data
+      - ./docker/init-local.sql:/docker-entrypoint-initdb.d/10-lucent.sql:ro
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lucent
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  subquery-node:
+    # The patched node stage of ./Dockerfile (Lucent's ledger fetch), with the
+    # locally built project mounted at /app.
+    build: { context: ., target: node }
+    container_name: lucent-subgraph-node
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DB_USER: postgres
+      DB_PASS: postgres
+      DB_DATABASE: lucent
+      DB_HOST: postgres
+      DB_PORT: 5432
+    volumes:
+      - ./:/app:ro
+    command:
+      - -f=/app
+      - --db-schema=lucent
+      - --workers=1
+      - --batch-size=5
+      - --unsafe
+      - --log-level=info
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://subquery-node:3000/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  graphql-engine:
+    image: subquerynetwork/subql-query:v2.25.0
+    container_name: lucent-subgraph-query
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      subquery-node:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DB_USER: postgres
+      DB_PASS: postgres
+      DB_DATABASE: lucent
+      DB_HOST: postgres
+      DB_PORT: 5432
+    command:
+      - --name=lucent
+      - --playground
+      - --indexer=http://subquery-node:3000

@@ -1,0 +1,384 @@
+/*
+ * Subset of frontend/src/styles/lucent-brand.css (tokens, base, shell, header,
+ * card/alert/risk material). Keep in sync with the frontend; the only additions
+ * are the .lucent-status-* and .lucent-check-* rules at the bottom.
+ */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    --lucent-surface-canvas: var(--background);
+    --lucent-surface-primary: var(--card);
+    --lucent-surface-raised: var(--popover);
+    --lucent-surface-subtle: var(--muted);
+    --lucent-surface-selected: var(--accent);
+    --lucent-text-primary: var(--foreground);
+    --lucent-text-secondary: var(--muted-foreground);
+    --lucent-text-action: var(--primary);
+    --lucent-border-default: var(--border);
+    --lucent-border-control: var(--input);
+    --lucent-focus: var(--ring);
+    --lucent-action: var(--primary);
+    --lucent-action-text: var(--primary-foreground);
+    --lucent-danger: var(--destructive);
+
+    --lucent-material-card: #181818;
+    --lucent-material-stage: #131313;
+    --lucent-material-panel: #1b1b1b;
+    --lucent-material-hover: #1c1c1c;
+    /* Slightly lighter than card — selectable rows on the canvas. */
+    --lucent-material-row: #222222;
+    --lucent-material-row-hover: #2a2a2a;
+    --lucent-control-rest: rgb(255 255 255 / 4%);
+    --lucent-control-hover: rgb(255 255 255 / 8%);
+    --lucent-control-active: rgb(255 255 255 / 12%);
+    --lucent-control-text: #979797;
+    --lucent-control-text-hover: #fbfbfb;
+    --lucent-material-shadow:
+      0 1px 3px rgb(0 0 0 / 4%),
+      inset 0 1px 0 rgb(255 255 255 / 4%),
+      inset 0 0 0 1px rgb(0 0 0 / 6%),
+      inset 0 -1px 0 rgb(0 0 0 / 6%),
+      inset 0 0 0 1px rgb(196 196 196 / 7%);
+    --lucent-control-shadow:
+      0 1px 1px rgb(0 0 0 / 24%),
+      inset 0 0 0 1px rgb(255 255 255 / 4%),
+      inset 0 1px 0 rgb(255 255 255 / 6%);
+
+    --lucent-risk-safe: oklch(0.72 0.16 151);
+    --lucent-risk-safe-bg: oklch(0.72 0.16 151 / 12%);
+    --lucent-risk-safe-border: oklch(0.72 0.16 151 / 32%);
+    --lucent-risk-caution: oklch(0.8 0.16 82);
+    --lucent-risk-caution-bg: oklch(0.8 0.16 82 / 12%);
+    --lucent-risk-caution-border: oklch(0.8 0.16 82 / 32%);
+    --lucent-risk-danger: var(--destructive);
+    --lucent-risk-danger-bg: oklch(0.704 0.191 22.216 / 12%);
+    --lucent-risk-danger-border: oklch(0.704 0.191 22.216 / 32%);
+    --lucent-status-pending: oklch(0.72 0.14 250);
+    --lucent-status-success: var(--lucent-risk-safe);
+    --lucent-status-error: var(--destructive);
+
+    --lucent-content-width: 72rem;
+    --lucent-reading-width: 68ch;
+    --lucent-header-height: 4rem;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    min-width: 20rem;
+    min-height: 100svh;
+    background: var(--lucent-surface-canvas);
+    color: var(--lucent-text-primary);
+    /* sm is the default size; unstyled text is sm. */
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-feature-settings: "rlig" 1, "calt" 0, "ss11" 1;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--lucent-text-primary) 22%, transparent);
+  }
+}
+
+/*
+ * Material rules intentionally live outside a cascade layer so Lucent's
+ * branded presentation wins over the stock utility defaults while shadcn and
+ * Base UI continue to own component behavior.
+ */
+.dark .lucent-app [data-slot="card"] {
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--lucent-material-card);
+  box-shadow: var(--lucent-material-shadow);
+}
+
+.dark .lucent-app [data-slot="card-footer"] {
+  border-color: rgb(255 255 255 / 4%);
+  background: rgb(255 255 255 / 2%);
+}
+
+.dark .lucent-app [data-slot="alert"] {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--lucent-material-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+}
+
+.dark .lucent-app .lucent-stat-strip,
+.dark .lucent-app .lucent-risk {
+  border: 0;
+  border-radius: 1rem;
+  background: var(--lucent-material-stage);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 2%),
+    inset 0 0 0 1px rgb(191 192 203 / 8%);
+}
+
+.dark .lucent-app .lucent-risk[data-risk="safe"] {
+  background: color-mix(in oklch, var(--lucent-material-stage) 92%, var(--lucent-risk-safe));
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-safe-border);
+}
+
+.dark .lucent-app .lucent-risk[data-risk="caution"] {
+  background: color-mix(in oklch, var(--lucent-material-stage) 92%, var(--lucent-risk-caution));
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-caution-border);
+}
+
+.dark .lucent-app .lucent-risk[data-risk="danger"] {
+  background: color-mix(in oklch, var(--lucent-material-stage) 92%, var(--lucent-risk-danger));
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-danger-border);
+}
+
+
+/*
+ * A tinted surface rather than a saturated fill: an active vault is the normal
+ * case, so the badge should confirm state without competing with the position
+ * values beside it. Uses the same risk-safe family as the Troves status dots so
+ * one state reads the same everywhere, and an inset ring rather than a bright
+ * border.
+ */
+.dark .lucent-app .lucent-badge-status-active {
+  border-color: transparent;
+  background: var(--lucent-risk-safe-bg);
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-safe-border);
+  color: var(--lucent-risk-safe);
+}
+
+
+@layer components {
+  .lucent-app {
+    min-height: 100svh;
+    background: var(--lucent-surface-canvas);
+    color: var(--lucent-text-primary);
+  }
+
+  .lucent-shell {
+    width: min(100%, var(--lucent-content-width));
+    min-height: 100svh;
+    margin-inline: auto;
+  }
+
+  .lucent-skip-link {
+    position: fixed;
+    z-index: 100;
+    top: 0.75rem;
+    left: 0.75rem;
+    translate: 0 -200%;
+    border: 1px solid var(--lucent-focus);
+    border-radius: var(--radius-md);
+    background: var(--lucent-surface-raised);
+    padding: 0.5rem 0.75rem;
+    color: var(--lucent-text-primary);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  .lucent-skip-link:focus {
+    translate: 0;
+  }
+
+  .lucent-header {
+    min-height: var(--lucent-header-height);
+  }
+
+  .lucent-header-inner {
+    display: flex;
+    min-height: var(--lucent-header-height);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .lucent-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--lucent-text-primary);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+  }
+
+  .lucent-brand-mark {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .lucent-network {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--lucent-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .lucent-network::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--lucent-text-secondary);
+    content: "";
+  }
+
+  .lucent-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .lucent-page-heading {
+    display: grid;
+    max-width: var(--lucent-reading-width);
+    gap: 0.5rem;
+  }
+
+  .lucent-page-heading h1,
+  .lucent-main > h1 {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .lucent-page-heading p {
+    color: var(--lucent-text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  .lucent-risk {
+    display: grid;
+    gap: 0.75rem;
+    border: 1px solid var(--lucent-border-default);
+    border-radius: var(--radius-lg);
+    background: var(--lucent-surface-subtle);
+    padding: 0.75rem;
+  }
+
+  .lucent-risk[data-risk="safe"] {
+    border-color: var(--lucent-risk-safe-border);
+    background: var(--lucent-risk-safe-bg);
+  }
+
+  .lucent-risk[data-risk="caution"] {
+    border-color: var(--lucent-risk-caution-border);
+    background: var(--lucent-risk-caution-bg);
+  }
+
+  .lucent-risk[data-risk="danger"] {
+    border-color: var(--lucent-risk-danger-border);
+    background: var(--lucent-risk-danger-bg);
+  }
+
+  @media (min-width: 48rem) {
+    .lucent-header-inner,
+    .lucent-main {
+      padding-inline: 2rem;
+    }
+
+    .lucent-main {
+      padding-top: 3rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .lucent-header-inner {
+      align-items: flex-start;
+    }
+
+    .lucent-header-primary,
+    .lucent-header-account {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lucent-app *,
+    .lucent-app *::before,
+    .lucent-app *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/*
+ * Status page additions (not in frontend/). They reuse the frontend's risk
+ * tokens: safe = ok, caution = warning, danger = critical; "unknown" stays
+ * neutral (muted) so unverified coverage never reads as healthy or broken.
+ */
+.dark .lucent-app .lucent-status {
+  border-color: transparent;
+  background: var(--lucent-control-rest);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+  color: var(--lucent-text-secondary);
+}
+
+.dark .lucent-app .lucent-status[data-status="ok"] {
+  background: var(--lucent-risk-safe-bg);
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-safe-border);
+  color: var(--lucent-risk-safe);
+}
+
+.dark .lucent-app .lucent-status[data-status="warning"] {
+  background: var(--lucent-risk-caution-bg);
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-caution-border);
+  color: var(--lucent-risk-caution);
+}
+
+.dark .lucent-app .lucent-status[data-status="critical"] {
+  background: var(--lucent-risk-danger-bg);
+  box-shadow: inset 0 0 0 1px var(--lucent-risk-danger-border);
+  color: var(--lucent-risk-danger);
+}
+
+.dark .lucent-app .lucent-status[data-status="not-monitored"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--lucent-border-default);
+  color: var(--lucent-text-secondary);
+}
+
+.dark .lucent-app .lucent-check-row + .lucent-check-row {
+  border-top: 1px solid var(--lucent-border-default);
+}
+
+.dark .lucent-app .lucent-banner-icon[data-risk="safe"] {
+  color: var(--lucent-risk-safe);
+}
+
+.dark .lucent-app .lucent-banner-icon[data-risk="caution"] {
+  color: var(--lucent-risk-caution);
+}
+
+.dark .lucent-app .lucent-banner-icon[data-risk="danger"] {
+  color: var(--lucent-risk-danger);
+}
+
+.lucent-app a:focus-visible,
+.lucent-app summary:focus-visible {
+  outline: 2px solid var(--lucent-control-text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

@@ -1,0 +1,25 @@
+[package]
+name = "lucent-redemption-executor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = "=25.3.1"
+
+[dev-dependencies]
+soroban-sdk = { version = "=25.3.1", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+panic = "abort"
+strip = "symbols"
+lto = true
+codegen-units = 1
+
+# Separate pinned bot executor workspace; core Lucent contracts keep their own lockfile.
+[workspace]

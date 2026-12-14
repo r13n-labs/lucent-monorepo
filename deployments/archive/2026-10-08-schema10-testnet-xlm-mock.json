@@ -1,0 +1,350 @@
+{
+  "schema_version": 10,
+  "deployment": "native-xlm-testnet-mock-oracle",
+  "created_at": "2026-07-27T13:50:22Z",
+  "network": "testnet",
+  "source": {
+    "git_commit": "a326aa497d7578ca54ac639895daf32c1f23bf7d",
+    "dirty": false,
+    "cargo_lock_sha256": "ced14525f0a2ce80578dde0478b347a566bde0e2671dab22b69dafc49830320f",
+    "deployment_profile": {
+      "path": "config/branches/testnet-xlm.json",
+      "sha256": "a9568cb02f666db53bf7e81428929d1adbae0f5254e8b346f6965e2814f98762"
+    },
+    "build": {
+      "optimized": true,
+      "locked": true
+    },
+    "toolchain": {
+      "stellar_cli": "stellar 27.0.0 (5a7c5fe76530bf4248477ac812fc757146b98cc4)",
+      "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+    }
+  },
+  "accounts": {
+    "admin": "GA4RHHEWWFU2KMON4GRN4TQI5G26CSXQQT5WPVSIKUDBSW7X7MF5AIZT",
+    "star_usd_issuer": "GCTCDUHEUEIP5XXOYDZ2EWWLRYSLSEPSPQCLCG4SZ6HGIQN6VYPKPB4N",
+    "treasury": "GDUCXJEXNNEXMPZV6EGCHAWPCDV4C3ODO3EOZHM44ARMF77KBDFUWPZU"
+  },
+  "security": {
+    "star_usd_issuer_lock": "all_signers_disabled",
+    "star_usd_issuer_flags": "permissionless_no_clawback"
+  },
+  "assets": {
+    "native_xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "star_usd": {
+      "code": "starUSD",
+      "classic_asset": "starUSD:GCTCDUHEUEIP5XXOYDZ2EWWLRYSLSEPSPQCLCG4SZ6HGIQN6VYPKPB4N",
+      "sac": "CCTSOUSN26X2KQ5CIYGEFDQNJ5ITJBTCRYGI75OPPSU7JGDZF3IV43XX"
+    }
+  },
+  "initial_collaterals": [
+    "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  ],
+  "oracle": {
+    "initial_price": "20000000000000",
+    "max_age": "2592000"
+  },
+  "trove_nft": {
+    "base_uri": "https://testnet.lucent.money/troves/xlm/",
+    "name": "Lucent XLM Trove",
+    "symbol": "LUCENTXLM"
+  },
+  "risk_parameters": {
+    "minimum_collateral_ratio": 110000000000000,
+    "critical_collateral_ratio": 150000000000000,
+    "shutdown_collateral_ratio": 100000000000000,
+    "batch_collateral_ratio_buffer": 5000000000000,
+    "minimum_debt": 1000000000,
+    "debt_cap": 10000000000000,
+    "minimum_annual_interest_rate": 1000000000000,
+    "maximum_annual_interest_rate": 50000000000000,
+    "maximum_annual_batch_fee": 10000000000000,
+    "minimum_rate_change_period": 60,
+    "rate_change_cooldown": 86400,
+    "upfront_interest_period": 604800,
+    "stability_pool_yield_split": 50000000000000,
+    "liquidation_penalty_sp": 5000000000000,
+    "liquidation_penalty_redist": 10000000000000,
+    "collateral_gas_comp_divisor": 200,
+    "collateral_gas_comp_cap": 10000000,
+    "minimum_stability_pool_balance": 10000000,
+    "urgent_redemption_bonus": 2000000000000,
+    "redemption_fee_floor": 500000000000
+  },
+  "artifacts": {
+    "collateral_registry": "fd6d290dd474958706c21720f9a3aaeb7482b936efade16f5c95360defa271d3",
+    "star_usd_controller": "48d4b352d71d06e77fbd9e5c42c55b758a19e8dd24d90c220ef5e9f9f231c99e",
+    "xlm_usd_test_oracle": "28b283e771345c6e52097a31bd5207934d5405cb3b1d7d01dea2baa433e14d0e",
+    "active_pool": "40f9f7678aa1730adfd7bf640774631dd0f8b9a6527853ccac7e29a25d39db4d",
+    "default_pool": "53200a660ce441a121794b40c04b45bf667e63174a8531c557109f283efa0997",
+    "coll_surplus_pool": "27b485266dc59f4caf65c65cbaa70ffd1276d976721fe7f8bdea0dde00a3c420",
+    "stability_pool": "04a1a1d447079c88b1fa08dfb6edbe0f9e266690e4cb4a9335d6bc5f49615e49",
+    "trove_manager": "46e8569b0df93f75273d6babffc80586edddd0ff25d5afeea46a77ad7a420104",
+    "sorted_troves": "d71bd82ed4058c2903d8dd93250a21f87a990ff8674371a43661e1832b986ef0",
+    "borrower_operations": "afc59649577f4d509f1f0223c72569717340b4f55f290b8cf9c5c29fb14d27d2",
+    "trove_nft": "5fde4fa4ac818e6439d11d0caee8f60b6d47fe9c922a3ec0669b0eb8d95255f6",
+    "branch_manager": "519a0638e2d173bd1436395fab8c6cec1803fce0038953c3115c5b00715323b8",
+    "branch_registration_coordinator": "7d40b1171a42ddc353cec415e85b5a126ab549f893709e27535234429091a5be"
+  },
+  "contracts": {
+    "collateral_registry": {
+      "address": "CAQFBRCUAG3XQW4RQPKR4PI5NL3DDSL2LDR6NFA6FBAWWO7DXDP3KIQ7",
+      "wasm": "target/wasm32v1-none/release/collateral_registry.wasm",
+      "wasm_hash": "fd6d290dd474958706c21720f9a3aaeb7482b936efade16f5c95360defa271d3",
+      "salt": "bb594fc792d15b1daa0b9778e925e4585fe3aa9c5c735b7efaf1abe93752c86c"
+    },
+    "star_usd_controller": {
+      "address": "CBPSYCWQ3DYBCC5ICFXEMS2DHHYXRBEXTXPHBHIONE7VCTTE47ABVKD3",
+      "wasm": "target/wasm32v1-none/release/star_usd_controller.wasm",
+      "wasm_hash": "48d4b352d71d06e77fbd9e5c42c55b758a19e8dd24d90c220ef5e9f9f231c99e",
+      "salt": "24bc4f5c0cb7d9e45fde1ce63ed899517e5185cc28d6036828adf92ecd6566ef"
+    },
+    "xlm_usd_test_oracle": {
+      "address": "CCFNNQJLZLOSD34PFA262LUP2NJXUVHU7AEOXWDGWOUV5MD3SCQRBUZM",
+      "wasm": "target/wasm32v1-none/release/xlm_usd_test_oracle.wasm",
+      "wasm_hash": "28b283e771345c6e52097a31bd5207934d5405cb3b1d7d01dea2baa433e14d0e",
+      "salt": "c0a1f84b0dcdb30515da57160d755b72a540bd8fb94b2596eed86f2497c90be3"
+    },
+    "active_pool": {
+      "address": "CBWKF2EKJYKAZBE4VNWZ5H7QBRCDU6U4ACRBEXJUG4DOWVIPOCE4GXJB",
+      "wasm": "target/wasm32v1-none/release/active_pool.wasm",
+      "wasm_hash": "40f9f7678aa1730adfd7bf640774631dd0f8b9a6527853ccac7e29a25d39db4d",
+      "salt": "d80ff3330698931d4a0f21e39dde28083273984e19e6ef8dba1a57aceb4837ed"
+    },
+    "default_pool": {
+      "address": "CAENIFBBIZM27ZZ6IEIB5OG7CHA6FGRDF6BWB2W27E72U2HLZABVH5SZ",
+      "wasm": "target/wasm32v1-none/release/default_pool.wasm",
+      "wasm_hash": "53200a660ce441a121794b40c04b45bf667e63174a8531c557109f283efa0997",
+      "salt": "91a1157509a14696796b55a395a852858fa166bda92542bae9aad786a69b41db"
+    },
+    "coll_surplus_pool": {
+      "address": "CA24MGW2T6UXXHDADHXHLEFQ3FDN2QLD2OXR4LSILXCA46A4VLFBIK23",
+      "wasm": "target/wasm32v1-none/release/coll_surplus_pool.wasm",
+      "wasm_hash": "27b485266dc59f4caf65c65cbaa70ffd1276d976721fe7f8bdea0dde00a3c420",
+      "salt": "32fa0a0e3e847982fff5f19fda647c9678132f41a6b4a65fb6d68dd43d1ce567"
+    },
+    "stability_pool": {
+      "address": "CBMARHESX5LHPJJVB267OSCHBDO6PPWYNNDX35RFGFEAHWLJKLSZIMRT",
+      "wasm": "target/wasm32v1-none/release/stability_pool.wasm",
+      "wasm_hash": "04a1a1d447079c88b1fa08dfb6edbe0f9e266690e4cb4a9335d6bc5f49615e49",
+      "salt": "6a51cac3e4132c148454006ce617802b2d201e4c235b8f45869715d412d58c45"
+    },
+    "trove_manager": {
+      "address": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+      "wasm": "target/wasm32v1-none/release/trove_manager.wasm",
+      "wasm_hash": "46e8569b0df93f75273d6babffc80586edddd0ff25d5afeea46a77ad7a420104",
+      "salt": "6e6e1136761d81c16285bdc53505c3468983ecd9a725c120c9027f5bb97dffb6"
+    },
+    "sorted_troves": {
+      "address": "CBA4PLZEDXRTNWARYKL5ECT7NZDSSBU4JK6CMZOMRDWZIIMAG62UYODN",
+      "wasm": "target/wasm32v1-none/release/sorted_troves.wasm",
+      "wasm_hash": "d71bd82ed4058c2903d8dd93250a21f87a990ff8674371a43661e1832b986ef0",
+      "salt": "bcb673b1d4e2d8f600d074f0fa3a58713aceb8cbb0e893f7ac92d06c159892a8"
+    },
+    "borrower_operations": {
+      "address": "CCNRQ3D3EDXCFSGHNIV2KJAYXQMTXYZVYB7ZMZWP2QNCEQUR7QVDYBSK",
+      "wasm": "target/wasm32v1-none/release/borrower_operations.wasm",
+      "wasm_hash": "afc59649577f4d509f1f0223c72569717340b4f55f290b8cf9c5c29fb14d27d2",
+      "salt": "896ef7db5f7cc39d9924dc0a8eb20d11f043a098435ac7f45c4f933188eb89ee"
+    },
+    "trove_nft": {
+      "address": "CCNDQDIGVH4JKVHVE7S6UTLXBMHTFOBY34LMAWTEZR5HCHQFLU2Q5K7F",
+      "wasm": "target/wasm32v1-none/release/trove_nft.wasm",
+      "wasm_hash": "5fde4fa4ac818e6439d11d0caee8f60b6d47fe9c922a3ec0669b0eb8d95255f6",
+      "salt": "cad0ea57ece2ba62e291e944adba34eebd1ed518a2dc002b61ac30e9352eb411"
+    },
+    "branch_manager": {
+      "address": "CBOUBZEXQGA3ERTECQY3LSMZPOFT2NDVZ2HPNB7JWIKKSRUG3YO3Z3E6",
+      "wasm": "target/wasm32v1-none/release/branch_manager.wasm",
+      "wasm_hash": "519a0638e2d173bd1436395fab8c6cec1803fce0038953c3115c5b00715323b8",
+      "salt": "1b0f726fe3d060588c8fe4c7eaa30237343d3b5831540a30419f2c951ba974ae"
+    },
+    "branch_registration_coordinator": {
+      "address": "CCQMU43Q2OKKMVDVGPZZXP22HKNL6NROYRQBD63P5FBJYNAT2KPXKKDY",
+      "wasm": "target/wasm32v1-none/release/branch_registration_coordinator.wasm",
+      "wasm_hash": "7d40b1171a42ddc353cec415e85b5a126ab549f893709e27535234429091a5be",
+      "salt": "b01b614f558f15b484688f0dcf691c04161d71c6c19221330307d598d0911329"
+    }
+  },
+  "steps": {
+    "treasury_trustline": true,
+    "star_usd_admin_transferred": true,
+    "controller_registry_bound": true,
+    "star_usd_issuer_locked": true,
+    "active_pool_bound": true,
+    "default_pool_bound": true,
+    "coll_surplus_pool_bound": true,
+    "stability_pool_bound": true,
+    "sorted_troves_bound": true,
+    "trove_manager_bound": true,
+    "trove_nft_bound": true,
+    "branch_manager_bound": true,
+    "borrower_operations_bound": true,
+    "registration_authority_set": true,
+    "branch_proposed": true,
+    "branch_activated": true,
+    "bootstrap_admin_trustline": true,
+    "bootstrap_trove_opened": true,
+    "branch_bootstrapped": true,
+    "native_xlm_smoke": true,
+    "public_testnet_journeys": true
+  },
+  "configuration": {
+    "active_pool_roles": {
+      "borrower_operations": "CCNRQ3D3EDXCFSGHNIV2KJAYXQMTXYZVYB7ZMZWP2QNCEQUR7QVDYBSK",
+      "trove_manager": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+      "stability_pool": "CBMARHESX5LHPJJVB267OSCHBDO6PPWYNNDX35RFGFEAHWLJKLSZIMRT",
+      "default_pool": "CAENIFBBIZM27ZZ6IEIB5OG7CHA6FGRDF6BWB2W27E72U2HLZABVH5SZ",
+      "branch_manager": "CBOUBZEXQGA3ERTECQY3LSMZPOFT2NDVZ2HPNB7JWIKKSRUG3YO3Z3E6",
+      "star_usd_controller": "CBPSYCWQ3DYBCC5ICFXEMS2DHHYXRBEXTXPHBHIONE7VCTTE47ABVKD3",
+      "interest_router": "GDUCXJEXNNEXMPZV6EGCHAWPCDV4C3ODO3EOZHM44ARMF77KBDFUWPZU"
+    },
+    "stability_pool_roles": {
+      "active_pool": "CBWKF2EKJYKAZBE4VNWZ5H7QBRCDU6U4ACRBEXJUG4DOWVIPOCE4GXJB",
+      "trove_manager": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+      "star_usd_controller": "CBPSYCWQ3DYBCC5ICFXEMS2DHHYXRBEXTXPHBHIONE7VCTTE47ABVKD3",
+      "branch_manager": "CBOUBZEXQGA3ERTECQY3LSMZPOFT2NDVZ2HPNB7JWIKKSRUG3YO3Z3E6"
+    },
+    "branch_manager_roles": {
+      "borrower_operations": "CCNRQ3D3EDXCFSGHNIV2KJAYXQMTXYZVYB7ZMZWP2QNCEQUR7QVDYBSK",
+      "trove_manager": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+      "trove_nft": "CCNDQDIGVH4JKVHVE7S6UTLXBMHTFOBY34LMAWTEZR5HCHQFLU2Q5K7F",
+      "active_pool": "CBWKF2EKJYKAZBE4VNWZ5H7QBRCDU6U4ACRBEXJUG4DOWVIPOCE4GXJB",
+      "default_pool": "CAENIFBBIZM27ZZ6IEIB5OG7CHA6FGRDF6BWB2W27E72U2HLZABVH5SZ",
+      "price_oracle": "CCFNNQJLZLOSD34PFA262LUP2NJXUVHU7AEOXWDGWOUV5MD3SCQRBUZM",
+      "stability_pool": "CBMARHESX5LHPJJVB267OSCHBDO6PPWYNNDX35RFGFEAHWLJKLSZIMRT",
+      "collateral_surplus_pool": "CA24MGW2T6UXXHDADHXHLEFQ3FDN2QLD2OXR4LSILXCA46A4VLFBIK23",
+      "star_usd_controller": "CBPSYCWQ3DYBCC5ICFXEMS2DHHYXRBEXTXPHBHIONE7VCTTE47ABVKD3",
+      "collateral_registry": "CAQFBRCUAG3XQW4RQPKR4PI5NL3DDSL2LDR6NFA6FBAWWO7DXDP3KIQ7",
+      "sorted_troves": "CBA4PLZEDXRTNWARYKL5ECT7NZDSSBU4JK6CMZOMRDWZIIMAG62UYODN"
+    },
+    "trove_manager_roles": {
+      "borrower_operations": "CCNRQ3D3EDXCFSGHNIV2KJAYXQMTXYZVYB7ZMZWP2QNCEQUR7QVDYBSK",
+      "trove_nft": "CCNDQDIGVH4JKVHVE7S6UTLXBMHTFOBY34LMAWTEZR5HCHQFLU2Q5K7F",
+      "active_pool": "CBWKF2EKJYKAZBE4VNWZ5H7QBRCDU6U4ACRBEXJUG4DOWVIPOCE4GXJB",
+      "default_pool": "CAENIFBBIZM27ZZ6IEIB5OG7CHA6FGRDF6BWB2W27E72U2HLZABVH5SZ",
+      "branch_manager": "CBOUBZEXQGA3ERTECQY3LSMZPOFT2NDVZ2HPNB7JWIKKSRUG3YO3Z3E6",
+      "sorted_troves": "CBA4PLZEDXRTNWARYKL5ECT7NZDSSBU4JK6CMZOMRDWZIIMAG62UYODN"
+    },
+    "trove_nft_roles": {
+      "trove_manager": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+      "borrower_operations": "CCNRQ3D3EDXCFSGHNIV2KJAYXQMTXYZVYB7ZMZWP2QNCEQUR7QVDYBSK"
+    },
+    "borrower_operations_roles": {
+      "trove_manager": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+      "trove_nft": "CCNDQDIGVH4JKVHVE7S6UTLXBMHTFOBY34LMAWTEZR5HCHQFLU2Q5K7F",
+      "active_pool": "CBWKF2EKJYKAZBE4VNWZ5H7QBRCDU6U4ACRBEXJUG4DOWVIPOCE4GXJB",
+      "default_pool": "CAENIFBBIZM27ZZ6IEIB5OG7CHA6FGRDF6BWB2W27E72U2HLZABVH5SZ",
+      "collateral_surplus_pool": "CA24MGW2T6UXXHDADHXHLEFQ3FDN2QLD2OXR4LSILXCA46A4VLFBIK23",
+      "price_oracle": "CCFNNQJLZLOSD34PFA262LUP2NJXUVHU7AEOXWDGWOUV5MD3SCQRBUZM",
+      "branch_manager": "CBOUBZEXQGA3ERTECQY3LSMZPOFT2NDVZ2HPNB7JWIKKSRUG3YO3Z3E6",
+      "star_usd_controller": "CBPSYCWQ3DYBCC5ICFXEMS2DHHYXRBEXTXPHBHIONE7VCTTE47ABVKD3"
+    }
+  },
+  "branch": {
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "trove_manager": "CCBV7NVIRCWUY7I4RGNHG7N3PW7FQFVJUG3MT2RW2TMVPXBTQCQ5MT54",
+    "trove_nft": "CCNDQDIGVH4JKVHVE7S6UTLXBMHTFOBY34LMAWTEZR5HCHQFLU2Q5K7F",
+    "stability_pool": "CBMARHESX5LHPJJVB267OSCHBDO6PPWYNNDX35RFGFEAHWLJKLSZIMRT",
+    "borrower_operations": "CCNRQ3D3EDXCFSGHNIV2KJAYXQMTXYZVYB7ZMZWP2QNCEQUR7QVDYBSK",
+    "active_pool": "CBWKF2EKJYKAZBE4VNWZ5H7QBRCDU6U4ACRBEXJUG4DOWVIPOCE4GXJB",
+    "branch_manager": "CBOUBZEXQGA3ERTECQY3LSMZPOFT2NDVZ2HPNB7JWIKKSRUG3YO3Z3E6"
+  },
+  "bootstrap": {
+    "opened_at": "2026-07-27T14:05:14Z",
+    "trove_id": 1,
+    "owner": "GA4RHHEWWFU2KMON4GRN4TQI5G26CSXQQT5WPVSIKUDBSW7X7MF5AIZT",
+    "collateral_base_units": "50000000000",
+    "borrowed_base_units": "1000000000",
+    "maximum_upfront_fee_base_units": "50000000",
+    "recorded_debt_base_units": "1000958904",
+    "verified_entire_debt_base_units": "1000958904",
+    "annual_rate": "5000000000000",
+    "verified_collateral_ratio": "999042014616016",
+    "minimum_collateral_ratio": "500000000000000"
+  },
+  "smoke": {
+    "completed_at": "2026-07-27T14:15:59Z",
+    "borrower": "GAPHTAKRFGBPDE4LLHOKONFNEGYCDMXH4AWUZ4Q2E5H6AIHGZVN7EWND",
+    "trove_id": 2,
+    "remaining_collateral_base_units": "14000000000"
+  },
+  "journeys": {
+    "public_testnet": {
+      "schema_version": 1,
+      "started_at": "2026-07-27T15:16:49Z",
+      "accounts": {
+        "lifecycle_and_redeemer": "GBZHYNQKMCR4PPMVZTMBMXNDK3P557ESSBQ53MJZDTAJWX7SBZS3Z7NW",
+        "provider": "GBZOPBGEMXGSPO36MQUOE47UOT5FAOEBMV3NK5RZAVLPWVQF7QGRIONB",
+        "liquidation_target": "GDILCSG7AJ4TML7S6BXPOXNVOATZLCH2CBSYECYTU7ZEQTMXDWPDW5MW"
+      },
+      "original_price": "20000000000000",
+      "steps": {
+        "trustlines_created": true,
+        "provider_opened": true,
+        "lifecycle_opened": true,
+        "authorization_failure_verified": true,
+        "lifecycle_collateral_deposited": true,
+        "lifecycle_collateral_withdrawn": true,
+        "lifecycle_debt_increased": true,
+        "lifecycle_debt_repaid": true,
+        "lifecycle_closed": true,
+        "stability_pool_provided": true,
+        "offset_target_opened": true,
+        "offset_liquidated": true,
+        "surplus_claimed": true,
+        "stability_pool_withdrawn": true,
+        "redistribution_target_opened": true,
+        "redistribution_liquidated": true,
+        "redemption_target_opened": true,
+        "normal_redemption_completed": true,
+        "redemption_target_closed": true,
+        "provider_closed": true
+      },
+      "troves": {
+        "provider": 3,
+        "lifecycle": 4,
+        "offset_target": 5,
+        "redistribution_target": 6,
+        "redemption_target": 7
+      },
+      "results": {
+        "offset_liquidation": {
+          "collateral_compensation": "10000000",
+          "collateral_redistributed": "0",
+          "collateral_surplus": "280155144",
+          "collateral_to_sp": "7009844856",
+          "debt_offset": "1001406408",
+          "debt_redistributed": "0",
+          "troves_liquidated": 1
+        },
+        "redistribution_liquidation": {
+          "collateral_compensation": "0",
+          "collateral_redistributed": "7300000000",
+          "collateral_surplus": "0",
+          "collateral_to_sp": "0",
+          "debt_offset": "0",
+          "debt_redistributed": "1001406423",
+          "troves_liquidated": 1
+        },
+        "normal_redemption": {
+          "allocated_debt": "200000000",
+          "branches_used": 1,
+          "collateral_fee": "866377200",
+          "collateral_sent": "133622800",
+          "redeemed_debt": "200000000",
+          "requested_debt": "200000000"
+        }
+      },
+      "completed_at": "2026-07-27T15:28:17Z",
+      "final_state": {
+        "active_trove_count": "2",
+        "stability_pool_total": "0",
+        "oracle_price": "20000000000000",
+        "default_pool_debt": "681808629",
+        "default_pool_collateral": "4970212766"
+      }
+    }
+  }
+}

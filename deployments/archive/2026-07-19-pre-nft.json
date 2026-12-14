@@ -1,0 +1,219 @@
+{
+  "schema_version": 3,
+  "deployment": "native-xlm-testnet-mock-oracle",
+  "status": "superseded-do-not-use",
+  "superseded_reason": "This deployment predates TroveNFT ownership and uses incompatible position and branch ABIs.",
+  "created_at": "2026-07-19T16:09:38Z",
+  "network": "testnet",
+  "source": {
+    "git_commit": "f09c817405e4847d06a5ace3d3d8593f45dc5612",
+    "dirty": false,
+    "cargo_lock_sha256": "25843508192d9f4e774486eb308a243bf43272301ac3033f8160c72b272fcf41",
+    "build": {
+      "optimized": true,
+      "locked": true
+    },
+    "toolchain": {
+      "stellar_cli": "stellar 27.0.0 (5a7c5fe76530bf4248477ac812fc757146b98cc4)",
+      "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+    }
+  },
+  "deployment_notes": [
+    {
+      "component": "branch_manager",
+      "transaction_hash": "a66a6e524ae6ff8534b66f264b94337fdb983fa8790f32a4d79053cecb5ddd71",
+      "note": "CLI 27 required i128 fields in the structured constructor argument to be decimal strings; the deterministic address and reviewed Wasm hash were preserved."
+    }
+  ],
+  "accounts": {
+    "admin": "GA4RHHEWWFU2KMON4GRN4TQI5G26CSXQQT5WPVSIKUDBSW7X7MF5AIZT",
+    "star_usd_issuer": "GCGDXO7NOAYXEDFN5UPLGEFQP657PZWLNZNBV3M34Q7QMNLRFN32D77H",
+    "treasury": "GDUCXJEXNNEXMPZV6EGCHAWPCDV4C3ODO3EOZHM44ARMF77KBDFUWPZU"
+  },
+  "security": {
+    "star_usd_issuer_lock": "all_signers_disabled",
+    "star_usd_issuer_flags": "permissionless_no_clawback"
+  },
+  "assets": {
+    "native_xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "star_usd": {
+      "code": "starUSD",
+      "classic_asset": "starUSD:GCGDXO7NOAYXEDFN5UPLGEFQP657PZWLNZNBV3M34Q7QMNLRFN32D77H",
+      "sac": "CBILXJPKTLAKHZMXDXTMVJWH52QDNYK4LWE5MWWRTKH3HQONPGZZZBBG"
+    }
+  },
+  "oracle": {
+    "initial_price": "20000000000000",
+    "max_age": "2592000"
+  },
+  "risk_parameters": {
+    "minimum_collateral_ratio": 110000000000000,
+    "critical_collateral_ratio": 150000000000000,
+    "shutdown_collateral_ratio": 100000000000000,
+    "batch_collateral_ratio_buffer": 5000000000000,
+    "minimum_debt": 1000000000,
+    "debt_cap": 10000000000000,
+    "minimum_annual_interest_rate": 1000000000000,
+    "maximum_annual_interest_rate": 50000000000000,
+    "maximum_annual_batch_fee": 10000000000000,
+    "minimum_rate_change_period": 60,
+    "rate_change_cooldown": 86400,
+    "upfront_interest_period": 604800,
+    "stability_pool_yield_split": 50000000000000,
+    "liquidation_penalty_sp": 5000000000000,
+    "liquidation_penalty_redist": 10000000000000,
+    "collateral_gas_comp_divisor": 200,
+    "collateral_gas_comp_cap": 10000000,
+    "minimum_stability_pool_balance": 10000000,
+    "urgent_redemption_bonus": 2000000000000,
+    "redemption_fee_floor": 500000000000
+  },
+  "artifacts": {
+    "collateral_registry": "22e0e0a61a7ad954b2c3b667cb482e74414743de0209397609a8386349210455",
+    "star_usd_controller": "7826390bdea297e5759a287cbf06d5702a31a7ecace3142de5afcabde38c277b",
+    "xlm_usd_test_oracle": "688d9554a3c42d3c295d8d5f3880c4f02c93ee657f5b7f8d08d14b59156d5c88",
+    "active_pool": "c511032d2dd79696df21b9ba94aefad5a6ef754cb80c856b2bb5c45721e56f46",
+    "default_pool": "95cbfc05e493917dcbd004db3e5eb601713ca211bb15c0648f429bfa2d914637",
+    "coll_surplus_pool": "f2d8f7c3a595f90fbf22cf4f4a9c500e0c25b52645085a67670c559f525b4e30",
+    "stability_pool": "f0d30fe464f23585c015e9f030bbd9f57e601e14d1eab926f8920ba5565cae22",
+    "trove_manager": "45f967ff7ecaadb41aca22749c54454606d6efe01804cc839d57cc4919812b0f",
+    "sorted_positions": "2fd9b987f4a67bfa6ddb3ff34ac75b6065ea52d982592a9098835bcb04aec683",
+    "borrower_operations": "fe6f59b9568e63e4203b7ae2474edaf4d797b90033162851ac169eb5baeb75ad",
+    "branch_manager": "bcb084ac5e0f8c7d3672064b1ed9f67b41bf35c4547fac3fef62ef7b24f1c9a9",
+    "branch_registration_coordinator": "5676355484c008b6e0e961f1e2a00b3d16bdfbad19b62ebbea9c1749ee368a20"
+  },
+  "contracts": {
+    "collateral_registry": {
+      "address": "CAKBGGDPZLPP5TU7VHJ7FIEZPNXQ73HG2DJXBOE7GDYKLLPTTMI7A2KP",
+      "wasm": "target/wasm32v1-none/release/collateral_registry.wasm",
+      "wasm_hash": "22e0e0a61a7ad954b2c3b667cb482e74414743de0209397609a8386349210455",
+      "salt": "2d3988b0f5050857db336631db9c829bf9a3d7ce08ee0945ce1b4908f6aaca09"
+    },
+    "star_usd_controller": {
+      "address": "CAM2IDKSBETULXFRPJQTXLTW6WWWWLKDVJY6ZSC67DFCQBSL5MPVSBC6",
+      "wasm": "target/wasm32v1-none/release/star_usd_controller.wasm",
+      "wasm_hash": "7826390bdea297e5759a287cbf06d5702a31a7ecace3142de5afcabde38c277b",
+      "salt": "f2fcfa5a6fd2a24c1cde57b2052d9a267231a75fe24ac35310479a496012b278"
+    },
+    "xlm_usd_test_oracle": {
+      "address": "CB6Q2QBTPBRBFBQE6FRWVHLL7C27323CUEIYQPFUHF3AHOHVPACV762E",
+      "wasm": "target/wasm32v1-none/release/xlm_usd_test_oracle.wasm",
+      "wasm_hash": "688d9554a3c42d3c295d8d5f3880c4f02c93ee657f5b7f8d08d14b59156d5c88",
+      "salt": "8862a2f419248d4dd3e3bd5dfa5d97c77ac95216e86778b89201dc2665003fcc"
+    },
+    "active_pool": {
+      "address": "CC6K3E6ZUTXFYHKTDA26VDAXF3XKQWKCTE2BBAZH2FE3YKEZKGRHV4L7",
+      "wasm": "target/wasm32v1-none/release/active_pool.wasm",
+      "wasm_hash": "c511032d2dd79696df21b9ba94aefad5a6ef754cb80c856b2bb5c45721e56f46",
+      "salt": "50ebc19568aecc9bd6d50a786beeae015fe4aaa04c685535fae6110a4a1aafbb"
+    },
+    "default_pool": {
+      "address": "CDPTKOIIVQXY2A33CE4ODARYSCTWX5IQYNIETAAKMQQWKV3PXMOLTJQ4",
+      "wasm": "target/wasm32v1-none/release/default_pool.wasm",
+      "wasm_hash": "95cbfc05e493917dcbd004db3e5eb601713ca211bb15c0648f429bfa2d914637",
+      "salt": "c9ddd657b16cbc7577fc5605ea0a70722645d418bd818372ee023cf11c3d7fae"
+    },
+    "coll_surplus_pool": {
+      "address": "CDQ5CT6MIV3H7WYCPGDNLUTRBPX6ZCQSMJU6AGUIQF2ZDTCQBRXKW542",
+      "wasm": "target/wasm32v1-none/release/coll_surplus_pool.wasm",
+      "wasm_hash": "f2d8f7c3a595f90fbf22cf4f4a9c500e0c25b52645085a67670c559f525b4e30",
+      "salt": "044d2a0209a04001d9c3766f56aa0ed9c94e00509d475596e5d4e2b117a63f07"
+    },
+    "stability_pool": {
+      "address": "CCRABZCBDI5UV3XVVM4A6YKGQSWHRPXBYNP6WMULSRPAQDQMJXQL5TSW",
+      "wasm": "target/wasm32v1-none/release/stability_pool.wasm",
+      "wasm_hash": "f0d30fe464f23585c015e9f030bbd9f57e601e14d1eab926f8920ba5565cae22",
+      "salt": "83bc45f12fa8afaf1cbadbb01c71a40ab5118a085daecb21ee77c929ee3f8de4"
+    },
+    "trove_manager": {
+      "address": "CCA7SD3TAJ7LASRYG6AJ2PQIFBRH4ELDJ2X2BWQZZWIEEY7ZFRQBTY3Y",
+      "wasm": "target/wasm32v1-none/release/trove_manager.wasm",
+      "wasm_hash": "45f967ff7ecaadb41aca22749c54454606d6efe01804cc839d57cc4919812b0f",
+      "salt": "43b74ea9d4f3518a55606c7599fb4ae34d5963d6a38a693a1e49cafe7e1c33ff"
+    },
+    "sorted_positions": {
+      "address": "CA6JTAWP2A4B66FFPKPNGU7HTJJBHVYM35HPT5MJL5KNZT4HPJ5GIUK3",
+      "wasm": "target/wasm32v1-none/release/sorted_positions.wasm",
+      "wasm_hash": "2fd9b987f4a67bfa6ddb3ff34ac75b6065ea52d982592a9098835bcb04aec683",
+      "salt": "685b7d3e3756ade2d60f83a2306d64010e2bea765d3c10dd74cf8c8611af2608"
+    },
+    "borrower_operations": {
+      "address": "CAF7CDM5PWBGKXVPHO7WOXL6MN3QTHSIMUNBD7RXS34ID4K25L3XNXCV",
+      "wasm": "target/wasm32v1-none/release/borrower_operations.wasm",
+      "wasm_hash": "fe6f59b9568e63e4203b7ae2474edaf4d797b90033162851ac169eb5baeb75ad",
+      "salt": "09929345523b4824101a245c1953f06be9944f5aff6f2befcfc62aa681453201"
+    },
+    "branch_manager": {
+      "address": "CA35SB22IPZUK4BLW5MM5PWHL6ZPN6WOCNUOHYEUVQ26HTJSCTEZ3SDC",
+      "wasm": "target/wasm32v1-none/release/branch_manager.wasm",
+      "wasm_hash": "bcb084ac5e0f8c7d3672064b1ed9f67b41bf35c4547fac3fef62ef7b24f1c9a9",
+      "salt": "f10e165e25eab41d6ff8415fff12af6c138a4b2a3d741308af1c8f56ab586618"
+    },
+    "branch_registration_coordinator": {
+      "address": "CADBF6EMLEXWPW4OYZRLYFOGSSB7TQ7ROPJRXJTNQUX5TC73KQ73TNQB",
+      "wasm": "target/wasm32v1-none/release/branch_registration_coordinator.wasm",
+      "wasm_hash": "5676355484c008b6e0e961f1e2a00b3d16bdfbad19b62ebbea9c1749ee368a20",
+      "salt": "6450511987750009a012b76ad8b890c23814f0de71c371afb6d8758c9311feff"
+    }
+  },
+  "steps": {
+    "treasury_trustline": true,
+    "star_usd_admin_transferred": true,
+    "controller_registry_bound": true,
+    "star_usd_issuer_locked": true,
+    "active_pool_bound": true,
+    "default_pool_bound": true,
+    "coll_surplus_pool_bound": true,
+    "stability_pool_bound": true,
+    "sorted_positions_bound": true,
+    "branch_manager_bound": true,
+    "trove_manager_bound": true,
+    "borrower_operations_bound": true
+  },
+  "configuration": {
+    "active_pool_roles": {
+      "borrower_operations": "CAF7CDM5PWBGKXVPHO7WOXL6MN3QTHSIMUNBD7RXS34ID4K25L3XNXCV",
+      "trove_manager": "CCA7SD3TAJ7LASRYG6AJ2PQIFBRH4ELDJ2X2BWQZZWIEEY7ZFRQBTY3Y",
+      "stability_pool": "CCRABZCBDI5UV3XVVM4A6YKGQSWHRPXBYNP6WMULSRPAQDQMJXQL5TSW",
+      "default_pool": "CDPTKOIIVQXY2A33CE4ODARYSCTWX5IQYNIETAAKMQQWKV3PXMOLTJQ4",
+      "branch_manager": "CA35SB22IPZUK4BLW5MM5PWHL6ZPN6WOCNUOHYEUVQ26HTJSCTEZ3SDC",
+      "star_usd_controller": "CAM2IDKSBETULXFRPJQTXLTW6WWWWLKDVJY6ZSC67DFCQBSL5MPVSBC6",
+      "interest_router": "GDUCXJEXNNEXMPZV6EGCHAWPCDV4C3ODO3EOZHM44ARMF77KBDFUWPZU"
+    },
+    "stability_pool_roles": {
+      "active_pool": "CC6K3E6ZUTXFYHKTDA26VDAXF3XKQWKCTE2BBAZH2FE3YKEZKGRHV4L7",
+      "trove_manager": "CCA7SD3TAJ7LASRYG6AJ2PQIFBRH4ELDJ2X2BWQZZWIEEY7ZFRQBTY3Y",
+      "star_usd_controller": "CAM2IDKSBETULXFRPJQTXLTW6WWWWLKDVJY6ZSC67DFCQBSL5MPVSBC6",
+      "branch_manager": "CA35SB22IPZUK4BLW5MM5PWHL6ZPN6WOCNUOHYEUVQ26HTJSCTEZ3SDC"
+    },
+    "branch_manager_roles": {
+      "borrower_operations": "CAF7CDM5PWBGKXVPHO7WOXL6MN3QTHSIMUNBD7RXS34ID4K25L3XNXCV",
+      "trove_manager": "CCA7SD3TAJ7LASRYG6AJ2PQIFBRH4ELDJ2X2BWQZZWIEEY7ZFRQBTY3Y",
+      "active_pool": "CC6K3E6ZUTXFYHKTDA26VDAXF3XKQWKCTE2BBAZH2FE3YKEZKGRHV4L7",
+      "default_pool": "CDPTKOIIVQXY2A33CE4ODARYSCTWX5IQYNIETAAKMQQWKV3PXMOLTJQ4",
+      "price_oracle": "CB6Q2QBTPBRBFBQE6FRWVHLL7C27323CUEIYQPFUHF3AHOHVPACV762E",
+      "stability_pool": "CCRABZCBDI5UV3XVVM4A6YKGQSWHRPXBYNP6WMULSRPAQDQMJXQL5TSW",
+      "collateral_surplus_pool": "CDQ5CT6MIV3H7WYCPGDNLUTRBPX6ZCQSMJU6AGUIQF2ZDTCQBRXKW542",
+      "star_usd_controller": "CAM2IDKSBETULXFRPJQTXLTW6WWWWLKDVJY6ZSC67DFCQBSL5MPVSBC6",
+      "collateral_registry": "CAKBGGDPZLPP5TU7VHJ7FIEZPNXQ73HG2DJXBOE7GDYKLLPTTMI7A2KP",
+      "sorted_positions": "CA6JTAWP2A4B66FFPKPNGU7HTJJBHVYM35HPT5MJL5KNZT4HPJ5GIUK3"
+    },
+    "trove_manager_roles": {
+      "borrower_operations": "CAF7CDM5PWBGKXVPHO7WOXL6MN3QTHSIMUNBD7RXS34ID4K25L3XNXCV",
+      "active_pool": "CC6K3E6ZUTXFYHKTDA26VDAXF3XKQWKCTE2BBAZH2FE3YKEZKGRHV4L7",
+      "default_pool": "CDPTKOIIVQXY2A33CE4ODARYSCTWX5IQYNIETAAKMQQWKV3PXMOLTJQ4",
+      "branch_manager": "CA35SB22IPZUK4BLW5MM5PWHL6ZPN6WOCNUOHYEUVQ26HTJSCTEZ3SDC",
+      "sorted_positions": "CA6JTAWP2A4B66FFPKPNGU7HTJJBHVYM35HPT5MJL5KNZT4HPJ5GIUK3"
+    },
+    "borrower_operations_roles": {
+      "trove_manager": "CCA7SD3TAJ7LASRYG6AJ2PQIFBRH4ELDJ2X2BWQZZWIEEY7ZFRQBTY3Y",
+      "active_pool": "CC6K3E6ZUTXFYHKTDA26VDAXF3XKQWKCTE2BBAZH2FE3YKEZKGRHV4L7",
+      "default_pool": "CDPTKOIIVQXY2A33CE4ODARYSCTWX5IQYNIETAAKMQQWKV3PXMOLTJQ4",
+      "collateral_surplus_pool": "CDQ5CT6MIV3H7WYCPGDNLUTRBPX6ZCQSMJU6AGUIQF2ZDTCQBRXKW542",
+      "price_oracle": "CB6Q2QBTPBRBFBQE6FRWVHLL7C27323CUEIYQPFUHF3AHOHVPACV762E",
+      "branch_manager": "CA35SB22IPZUK4BLW5MM5PWHL6ZPN6WOCNUOHYEUVQ26HTJSCTEZ3SDC",
+      "star_usd_controller": "CAM2IDKSBETULXFRPJQTXLTW6WWWWLKDVJY6ZSC67DFCQBSL5MPVSBC6"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Developer-debug overlay. Do not use for assurance evidence.
+#   docker compose -f e2e/docker-compose.yml -f e2e/docker-compose.debug.yml up -d
+services:
+  stellar:
+    command: ["--local", "--enable-soroban-rpc", "--limits", "unlimited"]

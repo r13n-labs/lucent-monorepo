@@ -1,0 +1,60 @@
+# Separate deployment file: never applies development passwords or host mounts.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lucent
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      INDEXER_PASSWORD: ${INDEXER_PASSWORD:?Set INDEXER_PASSWORD}
+      QUERY_PASSWORD: ${QUERY_PASSWORD:?Set QUERY_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/10-lucent.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d lucent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  subquery-node:
+    build: .
+    restart: unless-stopped
+    # One busy mainnet ledger is a few MB with the Lucent fetch; the cap keeps
+    # an out-of-memory kill inside this container on a shared host.
+    mem_limit: ${SUBQUERY_MEM_LIMIT:-1536m}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_USER: lucent_indexer
+      DB_PASS: ${INDEXER_PASSWORD:?Set INDEXER_PASSWORD}
+      DB_DATABASE: lucent
+      DB_HOST: postgres
+      DB_PORT: 5432
+      LUCENT_RPC_URL: ${LUCENT_RPC_URL:?Set LUCENT_RPC_URL}
+      LUCENT_HORIZON_URL: ${LUCENT_HORIZON_URL:?Set LUCENT_HORIZON_URL}
+      # Optional; empty means 10000, the stellar-rpc maximum.
+      LUCENT_RPC_EVENTS_LIMIT: ${LUCENT_RPC_EVENTS_LIMIT:-}
+    command: [-f=/app, --db-schema=lucent, "--network-endpoint=${LUCENT_HORIZON_URL:?Set LUCENT_HORIZON_URL}", "--soroban-network-endpoint=${LUCENT_RPC_URL:?Set LUCENT_RPC_URL}", "--workers=${SUBQUERY_WORKERS:-1}", "--batch-size=${SUBQUERY_BATCH_SIZE:-1}", --unsafe]
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:3000/ready]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+  graphql-engine:
+    image: subquerynetwork/subql-query:v2.25.0
+    restart: unless-stopped
+    depends_on:
+      subquery-node:
+        condition: service_healthy
+    ports: ['127.0.0.1:${LUCENT_GRAPHQL_PORT:-3000}:3000']
+    environment:
+      DB_USER: lucent_query
+      DB_PASS: ${QUERY_PASSWORD:?Set QUERY_PASSWORD}
+      DB_DATABASE: lucent
+      DB_HOST: postgres
+      DB_PORT: 5432
+    command: [--name=lucent, --indexer=http://subquery-node:3000, --query-limit=100, --query-depth-limit=8, --query-alias-limit=20, --query-batch-limit=5, --query-timeout=10000]
+volumes:
+  postgres-data:

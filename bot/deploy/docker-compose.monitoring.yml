@@ -1,0 +1,40 @@
+services:
+  operations-monitor:
+    build:
+      context: ..
+      dockerfile: Dockerfile.monitoring
+    image: lucent-operations-monitor:dev
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 3m
+    env_file:
+      - path: "${LUCENT_MONITOR_ENV_FILE:-../.env.monitoring}"
+        required: true
+    environment:
+      LUCENT_DEPLOYMENT_FILE: /config/deployment.json
+      MONITOR_DATA_PATH: /data/internal-monitoring.sqlite
+      MONITOR_HOST: 0.0.0.0
+      MONITOR_PORT: 3003
+    ports:
+      - "127.0.0.1:${MONITOR_HOST_PORT:-3003}:3003"
+    volumes:
+      - monitoring-data:/data
+      - "${LUCENT_MONITOR_DEPLOYMENT_FILE_HOST:?set LUCENT_MONITOR_DEPLOYMENT_FILE_HOST}:/config/deployment.json:ro"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  monitoring-data:

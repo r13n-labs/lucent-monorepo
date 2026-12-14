@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-09-06",
+  "lucent_source_commit": "a326aa497d7578ca54ac639895daf32c1f23bf7d",
+  "stellar_cli": "27.0.0",
+  "stellar_sdk_runtime": "16.4.1",
+  "binding_manifest_sdk_range": "^14.5.0",
+  "e2e_stellar_sdk": "14.6.1",
+  "artifacts": {
+    "collateral_registry": "fd6d290dd474958706c21720f9a3aaeb7482b936efade16f5c95360defa271d3",
+    "branch_manager": "519a0638e2d173bd1436395fab8c6cec1803fce0038953c3115c5b00715323b8",
+    "trove_manager": "46e8569b0df93f75273d6babffc80586edddd0ff25d5afeea46a77ad7a420104",
+    "sorted_troves": "d71bd82ed4058c2903d8dd93250a21f87a990ff8674371a43661e1832b986ef0",
+    "xlm_usd_test_oracle": "28b283e771345c6e52097a31bd5207934d5405cb3b1d7d01dea2baa433e14d0e",
+    "xlm_usd_price_feed": "5d144985472aeaec27434294f144291af01ac019beaa52ad83dad03056956e5e"
+  }
+}

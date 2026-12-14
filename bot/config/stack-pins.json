@@ -1,0 +1,24 @@
+{
+  "node": {
+    "major": 26,
+    "image": "node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1"
+  },
+  "stellar_sdk": "16.4.1",
+  "stellar_cli": "27.0.0",
+  "quickstart": "stellar/quickstart:testing@sha256:72bdd3ee7eb2e5be3cde78bdb7229194532f5c0b4bb05f0aa85ecda65f3fd113",
+  "network_passphrases": {
+    "local": "Standalone Network ; February 2017",
+    "testnet": "Test SDF Network ; September 2015"
+  },
+  "local_profiles": ["unlimited", "testnet"],
+  "lucent_source_commit": "5af12d1a45b538f63cda9df142c8234e327876f1",
+  "bindings_source_commit": "a326aa497d7578ca54ac639895daf32c1f23bf7d",
+  "bindings_artifacts": {
+    "collateral_registry": "fd6d290dd474958706c21720f9a3aaeb7482b936efade16f5c95360defa271d3",
+    "branch_manager": "519a0638e2d173bd1436395fab8c6cec1803fce0038953c3115c5b00715323b8",
+    "trove_manager": "46e8569b0df93f75273d6babffc80586edddd0ff25d5afeea46a77ad7a420104",
+    "sorted_troves": "d71bd82ed4058c2903d8dd93250a21f87a990ff8674371a43661e1832b986ef0",
+    "xlm_usd_test_oracle": "28b283e771345c6e52097a31bd5207934d5405cb3b1d7d01dea2baa433e14d0e",
+    "xlm_usd_price_feed": "5d144985472aeaec27434294f144291af01ac019beaa52ad83dad03056956e5e"
+  }
+}

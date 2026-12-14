@@ -1,0 +1,30 @@
+[package]
+name = "borrower-operations"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+protocol-shared = { path = "../shared" }
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+branch-registration-coordinator = { path = "../branch-registration-coordinator" }
+protocol-shared = { path = "../shared", features = ["testutils"] }
+active-pool = { path = "../active-pool" }
+branch-manager = { path = "../branch-manager" }
+coll-surplus-pool = { path = "../coll-surplus-pool" }
+collateral-registry = { path = "../collateral-registry" }
+default-pool = { path = "../default-pool" }
+soroban-sdk = { workspace = true, features = ["testutils"] }
+stability-pool = { path = "../stability-pool" }
+sorted-troves = { path = "../sorted-troves" }
+star-usd-controller = { path = "../star-usd-controller" }
+trove-manager = { path = "../trove-manager" }
+trove-nft = { path = "../trove-nft" }
+xlm-usd-price-feed = { path = "../xlm-usd-price-feed" }
+xlm-usd-test-oracle = { path = "../xlm-usd-test-oracle" }

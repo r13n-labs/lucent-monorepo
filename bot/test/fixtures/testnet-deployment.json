@@ -1,0 +1,74 @@
+{
+  "schema_version": 12,
+  "network": "testnet",
+  "source": {
+    "git_commit": "5af12d1a45b538f63cda9df142c8234e327876f1"
+  },
+  "accounts": {
+    "star_usd_issuer": "GCWVW3C7SE6QG2ITIC6BD4M4X4WGLW7XIT7AKEALOBXVY7NMSF35WZED"
+  },
+  "assets": {
+    "native_xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "star_usd": {
+      "sac": "CD22BZ2G26OD6WK5TBTCSOQOKW5S356B6HZ42UUG5325AFBSQBAX7UQR",
+      "code": "starUSD"
+    }
+  },
+  "contracts": {
+    "collateral_registry": {
+      "address": "CBKGNHHPFUZJDJOHRKABJISBU27GYRJNXJFFIKNFON7DUOCSPJUHE57R",
+      "wasm_hash": "31be7ee1834943db5a0d45ba4cff321f049e8da16420f2ba24c3829d8150f2f4"
+    },
+    "star_usd_controller": {
+      "address": "CBITD3AXOMZPGSPD7OPBRDI72MMTQ6HDT2I27PCMH2GXESIZCIUNOZZD",
+      "wasm_hash": "4edf1e634df3d376518e4c322c6dd79969a2f7e9edadc0720ac31445c9110f7e"
+    },
+    "xlm_usd_price_feed": {
+      "address": "CA4O3ENGB4F3G3CDZQBG5NIAQ6YU62BM7BDUK6CGIY632SV7DORJDCI5",
+      "wasm_hash": "50675fb06f87e40314457539f59db59b5bfb4105f64c3cef82ebb1aeb1d2d7be"
+    },
+    "active_pool": {
+      "address": "CDFAR5DXQFXRPBNDTGK2SC6DOPXKSBXSI2JQBHDZSB2SYPS5HHWS57CU",
+      "wasm_hash": "9235467c8d960ee513d909bdbaee324f3d5496929f01442dc1f334f26ecc0b4d"
+    },
+    "default_pool": {
+      "address": "CCR3G5LJRJXRQ7XGYTQHQDERYASCM644PT6PAAFQOHLWCMR6TCZI3RYD",
+      "wasm_hash": "c1b9146d983506bcf4afa862ed4658db8f4d8abc1e666316842f68a513bc7121"
+    },
+    "coll_surplus_pool": {
+      "address": "CCPFELFPQS2VUH3NAN26YY6ESLZNZNXJ3AYULIQ4SROPHWGFXOE5PBXL",
+      "wasm_hash": "fca72cf90d1ef7d3a384caf2337bf14bd710d3ab315042144915a610b6bbb17f"
+    },
+    "stability_pool": {
+      "address": "CCLMEP4Z5CSFYQDG3M5JCUB34DKHC27L3M2547QIHBKL5ZQ6ICL5M2H2",
+      "wasm_hash": "abfbac5518c6954d4bf70b5e6e21df0b6bbac440dd615242962b5659a3ba6d14"
+    },
+    "trove_manager": {
+      "address": "CDKXVYC3MCQ67HIB3E7R52JHFIAQ3EGLXTETCNPJ2HTGGQMQ52WZQSIU",
+      "wasm_hash": "bc7a56d60b4211014c65ad09eefbb941826d0cf9061eb1c9386a8eeb08ffdc76"
+    },
+    "sorted_troves": {
+      "address": "CABRBGJCCMON4CWC4TFR3AVOU4IH57OUUZY553HCMPUYYIWZZXN73TD6",
+      "wasm_hash": "42bcc59e4240972a17f6f8a57f5dc3830b027ec4b8a4916101a412f50517941d"
+    },
+    "borrower_operations": {
+      "address": "CB43HKXSCYMG7WOLAPWTMK3RUEQ5L6U74TZJSPY53ZHW62H63XWBXY26",
+      "wasm_hash": "4cbfa4dd03f92655fa8776fe3d5749ee0a17cabe506a16c4aac8dc8d5f071d21"
+    },
+    "trove_nft": {
+      "address": "CBMWXACLQOVX35AKBFI3KKL5XWR37ZQJDXHQVZEASE3PDZVS7IFGL7NG",
+      "wasm_hash": "a2eb391838a7a897d45c5b9371e098f22de4b4784004856dca9604a274dc8e5b"
+    },
+    "branch_manager": {
+      "address": "CAQ2GNE7Z42AB5WFJUU65UNZWYMZDFNV4GGCIRXNLZKEALD3TRJCWOFO",
+      "wasm_hash": "9dd90ed0be4c9c8628aaaad6f68f7e17fe555f65743299263c692a0bfab30f14"
+    },
+    "branch_registration_coordinator": {
+      "address": "CCYDUPQ5EOUCHWSGWSAOJRG234O446FVH6P3LDDIHY5FVPPZYUZCJ6US",
+      "wasm_hash": "df0ca19c6582a041a767db6c1cbbfb5df8f950b3a889190cdd420c36d81bc2d6"
+    }
+  },
+  "branch": {
+    "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  }
+}

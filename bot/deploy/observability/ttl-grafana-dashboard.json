@@ -1,0 +1,61 @@
+{
+  "annotations": { "list": [] },
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Production ready",
+      "type": "stat",
+      "targets": [{ "expr": "lucent_ttl_production_ready", "refId": "A" }],
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "title": "Minimum remaining ledgers",
+      "type": "timeseries",
+      "targets": [{ "expr": "lucent_ttl_minimum_remaining_ledgers", "refId": "A" }],
+      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 0 }
+    },
+    {
+      "id": 3,
+      "title": "Targets by state",
+      "type": "timeseries",
+      "targets": [{ "expr": "sum by (kind, state) (lucent_ttl_targets)", "refId": "A" }],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }
+    },
+    {
+      "id": 4,
+      "title": "RPC health",
+      "type": "timeseries",
+      "targets": [{ "expr": "lucent_ttl_rpc_healthy", "refId": "A" }],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }
+    },
+    {
+      "id": 5,
+      "title": "24h fee spend",
+      "type": "stat",
+      "targets": [{ "expr": "lucent_ttl_fees_stroops_24h", "refId": "A" }],
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 16 }
+    },
+    {
+      "id": 6,
+      "title": "Recovery and automation",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "lucent_ttl_unresolved_attempts", "refId": "A" },
+        { "expr": "lucent_ttl_automation_paused", "refId": "B" },
+        { "expr": "lucent_ttl_emergency_targets", "refId": "C" },
+        { "expr": "lucent_ttl_signer_balance_ready", "refId": "D" }
+      ],
+      "gridPos": { "h": 8, "w": 18, "x": 6, "y": 16 }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["lucent", "ttl", "soroban"],
+  "templating": { "list": [] },
+  "time": { "from": "now-24h", "to": "now" },
+  "timezone": "browser",
+  "title": "Lucent TTL Keeper",
+  "uid": "lucent-ttl-keeper",
+  "version": 1
+}

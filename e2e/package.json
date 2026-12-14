@@ -1,0 +1,32 @@
+{
+  "name": "lucent-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Stellar JS SDK end-to-end journeys for Lucent",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run src/harness src/journeys --exclude src/journeys/time --exclude src/journeys/shutdown --exclude src/journeys/extended",
+    "test:watch": "vitest",
+    "test:harness": "vitest run src/harness",
+    "test:core": "vitest run src/harness src/journeys --exclude src/journeys/time --exclude src/journeys/shutdown --exclude src/journeys/extended",
+    "test:time": "vitest run src/journeys/time",
+    "test:extended": "vitest run src/journeys/extended",
+    "test:shutdown": "vitest run src/journeys/shutdown",
+    "typecheck": "tsc --noEmit",
+    "bindings": "bash scripts/generate-bindings.sh",
+    "bootstrap": "bash scripts/bootstrap-local.sh",
+    "bootstrap:shutdown": "E2E_LOCAL_DIR=\"$PWD/.local-shutdown\" E2E_DEPLOYMENT=\"$PWD/.local-shutdown/deployment.json\" bash scripts/bootstrap-local.sh",
+    "wait-rpc": "bash scripts/wait-for-rpc.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

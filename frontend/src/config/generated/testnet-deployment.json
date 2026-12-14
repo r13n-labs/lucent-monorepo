@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "network": {
+    "name": "testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "horizon_url": "https://horizon-testnet.stellar.org",
+    "friendbot_url": "https://friendbot.stellar.org"
+  },
+  "assets": {
+    "native_xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "star_usd": {
+      "code": "starUSD",
+      "classic_asset": "starUSD:GCWVW3C7SE6QG2ITIC6BD4M4X4WGLW7XIT7AKEALOBXVY7NMSF35WZED",
+      "sac": "CD22BZ2G26OD6WK5TBTCSOQOKW5S356B6HZ42UUG5325AFBSQBAX7UQR"
+    }
+  },
+  "contracts": {
+    "collateral_registry": "CBKGNHHPFUZJDJOHRKABJISBU27GYRJNXJFFIKNFON7DUOCSPJUHE57R",
+    "star_usd_controller": "CBITD3AXOMZPGSPD7OPBRDI72MMTQ6HDT2I27PCMH2GXESIZCIUNOZZD",
+    "price_feed": "CA4O3ENGB4F3G3CDZQBG5NIAQ6YU62BM7BDUK6CGIY632SV7DORJDCI5",
+    "active_pool": "CDFAR5DXQFXRPBNDTGK2SC6DOPXKSBXSI2JQBHDZSB2SYPS5HHWS57CU",
+    "default_pool": "CCR3G5LJRJXRQ7XGYTQHQDERYASCM644PT6PAAFQOHLWCMR6TCZI3RYD",
+    "coll_surplus_pool": "CCPFELFPQS2VUH3NAN26YY6ESLZNZNXJ3AYULIQ4SROPHWGFXOE5PBXL",
+    "stability_pool": "CCLMEP4Z5CSFYQDG3M5JCUB34DKHC27L3M2547QIHBKL5ZQ6ICL5M2H2",
+    "trove_manager": "CDKXVYC3MCQ67HIB3E7R52JHFIAQ3EGLXTETCNPJ2HTGGQMQ52WZQSIU",
+    "sorted_troves": "CABRBGJCCMON4CWC4TFR3AVOU4IH57OUUZY553HCMPUYYIWZZXN73TD6",
+    "borrower_operations": "CB43HKXSCYMG7WOLAPWTMK3RUEQ5L6U74TZJSPY53ZHW62H63XWBXY26",
+    "trove_nft": "CBMWXACLQOVX35AKBFI3KKL5XWR37ZQJDXHQVZEASE3PDZVS7IFGL7NG",
+    "branch_manager": "CAQ2GNE7Z42AB5WFJUU65UNZWYMZDFNV4GGCIRXNLZKEALD3TRJCWOFO",
+    "branch_registration_coordinator": "CCYDUPQ5EOUCHWSGWSAOJRG234O446FVH6P3LDDIHY5FVPPZYUZCJ6US"
+  },
+  "bootstrap": {
+    "trove_id": 1,
+    "collateral_base_units": "50000000000",
+    "borrowed_base_units": "1000000000",
+    "annual_rate": "5000000000000"
+  },
+  "risk_parameters": {
+    "minimum_collateral_ratio": "110000000000000",
+    "critical_collateral_ratio": "150000000000000",
+    "shutdown_collateral_ratio": "100000000000000",
+    "batch_collateral_ratio_buffer": "5000000000000",
+    "minimum_debt": "1000000000",
+    "debt_cap": "10000000000000",
+    "minimum_annual_interest_rate": "1000000000000",
+    "maximum_annual_interest_rate": "50000000000000",
+    "maximum_annual_batch_fee": "10000000000000",
+    "minimum_rate_change_period": "60",
+    "rate_change_cooldown": "86400",
+    "upfront_interest_period": "604800",
+    "stability_pool_yield_split": "50000000000000",
+    "liquidation_penalty_sp": "5000000000000",
+    "liquidation_penalty_redist": "10000000000000",
+    "collateral_gas_comp_divisor": "200",
+    "collateral_gas_comp_cap": "10000000",
+    "minimum_stability_pool_balance": "10000000",
+    "urgent_redemption_bonus": "2000000000000",
+    "redemption_fee_floor": "500000000000"
+  },
+  "flags": {
+    "local_network": false,
+    "mock_oracle": false
+  },
+  "indexer": {
+    "url": "https://aws1.r13n.dev/lucent-subgraph",
+    "fingerprint": "be2a6fb123eea855dd7859d135c4049d81fd5fb420358e42cc34595d4fe690ca"
+  },
+  "fingerprint": "a671abf05546e8bd8b0ce245a2ed5b97ba82264200bea16c78bed60d0fd7ee7e"
+}

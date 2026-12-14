@@ -1,0 +1,22 @@
+[package]
+name = "trove-nft"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+protocol-shared = { path = "../shared" }
+soroban-sdk = { workspace = true }
+# v0.7.2 is the latest released OpenZeppelin family compatible with Soroban
+# SDK 26. Keep the family exact so Cargo cannot mix incompatible SDK majors.
+stellar-tokens = "=0.7.2"
+stellar-contract-utils = "=0.7.2"
+stellar-governance = "=0.7.2"
+
+[dev-dependencies]
+protocol-shared = { path = "../shared", features = ["testutils"] }
+soroban-sdk = { workspace = true, features = ["testutils"] }

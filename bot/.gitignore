@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.testnet
+node_modules/
+dist/
+coverage/
+contracts/**/target/
+contracts/**/test_snapshots/
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -1,0 +1,129 @@
+name: Contract assurance
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contracts-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust checks and native contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Validate deployment profile and scripts
+        run: |
+          for script in scripts/test-mainnet-fork.sh scripts/test-mainnet-price-feed-fork.sh \
+            scripts/test-mainnet-deployment.sh scripts/testnet/*.sh scripts/mainnet/*.sh \
+            scripts/mainnet/config.example; do
+            bash -n "$script"
+          done
+          scripts/testnet/validate-profile.sh
+          LUCENT_ENV_FILE= LUCENT_NETWORK=public \
+            LUCENT_DEPLOYMENT_PROFILE=config/branches/mainnet-xlm-reflector-redstone.json \
+            bash -c 'source scripts/testnet/common.sh; validate_deployment_profile'
+          python3 scripts/mainnet/test_flow.py
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/mainnet/test_ttl.py
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/mainnet/test_multisig.py
+          node --check scripts/mainnet/rehearsal/oracle-state.mjs
+          node --test scripts/mainnet/rehearsal/oracle-state.test.mjs
+          # Example production price-feed profile must FAIL offline validation
+          # (invalid strkeys / placeholders) so it cannot be mistaken for deployable.
+          if scripts/testnet/validate-production-price-feed-profile.sh \
+            config/branches/production-xlm-price-feed.example.json; then
+            echo "example production price-feed profile must not validate clean" >&2
+            exit 1
+          fi
+          scripts/testnet/validate-production-price-feed-profile.sh \
+            contracts/xlm-usd-price-feed/fixtures/profiles/reflector-mainnet-single.fixture.json
+          LUCENT_DEPLOYMENT_PROFILE=contracts/xlm-usd-price-feed/fixtures/profiles/reflector-mainnet-single.fixture.json \
+            bash -c 'source scripts/testnet/common.sh; production_price_feed_config_json' | \
+            jq -e '.source_policy == "Single"'
+          bash scripts/testnet/test-production-price-feed-profile.sh
+
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock', 'tools/mainnet-fork-tests/Cargo.lock', 'tools/oracle-state-import/Cargo.lock', 'rust-toolchain.toml') }}
+
+      - name: Check formatting
+        run: |
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path tools/mainnet-fork-tests/Cargo.toml -- --check
+          cargo fmt --manifest-path tools/oracle-state-import/Cargo.toml -- --check
+
+      - name: Run strict Clippy
+        run: |
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          CARGO_TARGET_DIR=target/mainnet-fork-tests cargo clippy --manifest-path tools/mainnet-fork-tests/Cargo.toml --all-targets --locked -- -D warnings
+          CARGO_TARGET_DIR=target cargo clippy --manifest-path tools/oracle-state-import/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Run contract tests
+        run: |
+          cargo test --workspace --locked
+          CARGO_TARGET_DIR=target cargo test --manifest-path tools/oracle-state-import/Cargo.toml --locked
+
+      - name: Require reviewed Soroban snapshots
+        run: git diff --exit-code
+
+  wasm:
+    name: Optimized Wasm and upgrade rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Install the reviewed Stellar CLI
+        uses: stellar/stellar-cli@5a7c5fe76530bf4248477ac812fc757146b98cc4 # v27.0.0
+        with:
+          version: 27.0.0
+
+      - name: Cache Cargo downloads and build output
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-wasm-${{ hashFiles('Cargo.lock', 'tools/mainnet-fork-tests/Cargo.lock', 'rust-toolchain.toml') }}
+
+      - name: Build every optimized contract
+        run: stellar contract build --manifest-path Cargo.toml --locked --optimize --out-dir target/ci-wasm
+
+      - name: Rehearse the production protocol against pinned mainnet providers on Protocol 29
+        env:
+          LUCENT_WASM_DIR: ${{ github.workspace }}/target/ci-wasm
+          CARGO_TARGET_DIR: ${{ github.workspace }}/target/mainnet-fork-tests
+        run: cargo test --manifest-path tools/mainnet-fork-tests/Cargo.toml --locked
+
+      - name: Record artifact hashes and enforce the Wasm size limit
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum target/ci-wasm/*.wasm
+          oversized="$(find target/ci-wasm -type f -name '*.wasm' -size +131072c -print)"
+          if [[ -n "$oversized" ]]; then
+            echo "Contracts exceed Stellar's 131,072-byte Wasm limit:" >&2
+            echo "$oversized" >&2
+            exit 1
+          fi
+
+      - name: Rehearse a real CollateralRegistry Wasm upgrade
+        run: scripts/test-collateral-registry-upgrade.sh

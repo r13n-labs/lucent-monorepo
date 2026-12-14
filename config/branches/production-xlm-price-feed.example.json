@@ -1,0 +1,22 @@
+{
+  "profile_schema_version": 2,
+  "name": "native-xlm-production-sep40-price-feed-example",
+  "network": "public",
+  "collateral": "native_xlm",
+  "price_feed": {
+    "kind": "production_sep40",
+    "notes": [
+      "This example intentionally uses INVALID strkeys so offline lint rejects it.",
+      "Copy to a new file, replace primary with the reviewed Reflector XLM/USD C-address,",
+      "then run: scripts/testnet/validate-production-price-feed-profile.sh <your-file>.",
+      "For the dual-source configuration, use production-xlm-reflector-redstone.json."
+    ],
+    "primary": {
+      "oracle": "CPLACEHOLDERPRIMARYORACLEADDRESS0000000000000000000000000",
+      "expected_base": "USD",
+      "query_asset": { "Other": "XLM" },
+      "decimals": "14",
+      "max_age": "720"
+    }
+  }
+}

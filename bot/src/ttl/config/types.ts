@@ -1,0 +1,67 @@
+import type { NormalizedDeployment } from "../../shared/config/deployment-types.js";
+import type { RpcLimiterConfig } from "../../shared/config/rpc-limiter.js";
+import type { FeePercentile } from "../../shared/domain/transaction-policy.js";
+import type { TtlThresholds } from "../domain/ttl-target.js";
+
+export type TtlRuntimeConfig = {
+  environment: "local" | "testnet" | "mainnet";
+  deploymentFile: string;
+  dataPath: string;
+  inventorySeedFile: string | null;
+  inventorySeedSha256: string | null;
+  auditIntervalMs: number;
+  maxSnapshotAgeMs: number;
+  eventPageSize: number;
+  eventReplayMaxPages: number;
+  maxInventoryProofAgeLedgers: bigint;
+  maxPersistentTroveIds: number;
+  rpcBatchSize: number;
+  rpcTimeoutMs: number;
+  rpcFailureThreshold: number;
+  rpcCooldownMs: number;
+  /** Pacing of requests to the RPC endpoint (concurrency, rate, queue deadlines, read retries). */
+  rpcLimiter: RpcLimiterConfig;
+  executionEnabled: boolean;
+  submitEnabled: boolean;
+  allowTestnetExecution: boolean;
+  automationEnabled: boolean;
+  automationIntervalMs: number;
+  policyRetryMs: number;
+  operatorToken: string | null;
+  signerBackend: "local-secret" | "unix-socket";
+  signerPublicKey: string | null;
+  signerSocketPath: string | null;
+  signerTimeoutMs: number;
+  keeperSecret: string | null;
+  targetLedgers: number;
+  maxKeysPerTransaction: number;
+  maxFootprintBytes: number;
+  transactionTimeoutSeconds: number;
+  confirmationPollMs: number;
+  postconditionToleranceLedgers: bigint;
+  minimumInclusionFeeStroops: bigint;
+  inclusionFeePercentile: FeePercentile | null;
+  inclusionFeeMultiplierBps: bigint;
+  inclusionFeeFlatStroops: bigint;
+  maximumTransactionFeeStroops: bigint;
+  minimumSignerBalanceStroops: bigint;
+  dailySoftBudgetStroops: bigint;
+  emergencyBudgetStroops: bigint;
+  emergencyLedgers: bigint;
+  submitRpcTimeoutMs: number;
+  resolutionRpcQuorum: number;
+  alertCooldownMs: number;
+  logTelegramToken: string | null;
+  logTelegramChatId: string | null;
+  port: number;
+  host: string;
+  logLevel: string;
+  rpcHeaders: Record<string, string>;
+  submitRpcHeaders: Record<string, string>;
+  thresholds: TtlThresholds;
+};
+
+export type TtlAppConfig = {
+  runtime: TtlRuntimeConfig;
+  deployment: NormalizedDeployment;
+};

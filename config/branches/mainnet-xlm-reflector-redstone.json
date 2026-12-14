@@ -1,0 +1,53 @@
+{
+  "profile_schema_version": 2,
+  "name": "native-xlm-mainnet-private",
+  "network": "public",
+  "collateral": "native_xlm",
+  "price_feed": {
+    "kind": "production_sep40",
+    "notes": [
+      "Private mainnet launch configuration; deployment and release verification remain separate.",
+      "Reflector 720 seconds; RedStone 12.5 hours; inclusive 2% redemption band."
+    ],
+    "primary": {
+      "oracle": "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN",
+      "expected_base": "USD",
+      "query_asset": {
+        "Other": "XLM"
+      },
+      "decimals": "14",
+      "max_age": "720"
+    },
+    "secondary": {
+      "oracle": "CBMGLKUQZVSAIL5CPDDAWSUY7MAKXISHMOZEVLMBUWBMFGHRJSR4WYRF",
+      "expected_base": "USD",
+      "query_asset": {
+        "Stellar": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+      },
+      "decimals": "8",
+      "max_age": "45000"
+    }
+  },
+  "risk_parameters": {
+    "minimum_collateral_ratio": 132000000000000,
+    "critical_collateral_ratio": 150000000000000,
+    "shutdown_collateral_ratio": 120000000000000,
+    "batch_collateral_ratio_buffer": 5000000000000,
+    "minimum_debt": 5000000000,
+    "debt_cap": 50000000000,
+    "minimum_annual_interest_rate": 500000000000,
+    "maximum_annual_interest_rate": 250000000000000,
+    "maximum_annual_batch_fee": 10000000000000,
+    "minimum_rate_change_period": 3600,
+    "rate_change_cooldown": 604800,
+    "upfront_interest_period": 604800,
+    "stability_pool_yield_split": 75000000000000,
+    "liquidation_penalty_sp": 5000000000000,
+    "liquidation_penalty_redist": 15000000000000,
+    "collateral_gas_comp_divisor": 200,
+    "collateral_gas_comp_cap": 300000000000,
+    "minimum_stability_pool_balance": 10000000,
+    "urgent_redemption_bonus": 2000000000000,
+    "redemption_fee_floor": 500000000000
+  }
+}

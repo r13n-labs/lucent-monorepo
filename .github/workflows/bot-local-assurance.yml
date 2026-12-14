@@ -1,0 +1,89 @@
+name: Bot local assurance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "bot/**"
+      - "contracts/**"
+      - "e2e/**"
+      - "config/branches/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/bot-local-assurance.yml"
+
+defaults:
+  run:
+    working-directory: bot
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-local-assurance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testnet-limits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: bot/package-lock.json
+
+      - name: Install Stellar CLI 27
+        uses: stellar/stellar-cli@5a7c5fe76530bf4248477ac812fc757146b98cc4
+        with:
+          version: 27.0.0
+
+      - name: Prepare contract toolchain
+        working-directory: .
+        run: rustup target add wasm32v1-none
+
+      - name: Install bot dependencies
+        run: npm ci
+
+      - name: Run bot against testnet-shaped local limits
+        run: npm run local:assurance
+        env:
+          ASSURANCE_PROFILE: testnet
+          SOAK_DURATION_SECONDS: "25"
+
+  ttl-testnet-limits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: bot/package-lock.json
+
+      - name: Install Stellar CLI 27
+        uses: stellar/stellar-cli@5a7c5fe76530bf4248477ac812fc757146b98cc4
+        with:
+          version: 27.0.0
+
+      - name: Prepare contract toolchain
+        working-directory: .
+        run: rustup target add wasm32v1-none
+
+      - name: Install bot dependencies
+        run: npm ci
+
+      - name: Run TTL keeper against testnet-shaped local limits
+        run: npm run ttl:assurance:local
+        env:
+          ASSURANCE_PROFILE: testnet

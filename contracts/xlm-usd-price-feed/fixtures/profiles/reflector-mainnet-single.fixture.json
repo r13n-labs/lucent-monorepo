@@ -1,0 +1,19 @@
+{
+  "profile_schema_version": 2,
+  "name": "reflector-mainnet-single-structural-fixture",
+  "network": "public",
+  "collateral": "native_xlm",
+  "price_feed": {
+    "kind": "production_sep40",
+    "notes": [
+      "Structural CI fixture only; re-pin and review all values before launch."
+    ],
+    "primary": {
+      "oracle": "CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN",
+      "expected_base": "USD",
+      "query_asset": { "Other": "XLM" },
+      "decimals": "14",
+      "max_age": "720"
+    }
+  }
+}

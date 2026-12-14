@@ -1,0 +1,460 @@
+# Lucent (starUSD) indexer schema.
+#
+# Units follow the contracts and are never converted here — see AGENTS.md
+# ("integer base units for token amounts", "rate precision defined separately"):
+#   amounts (collateral, debt, deposits) .. 1e7   STAR_USD_SCALE
+#   rates, ratios, fees, prices ........... 1e14  RATE_SCALE / PRICE_SCALE
+# Every BigInt below is a raw base-unit integer. Formatting is the client's job.
+
+enum TroveStatus {
+  NonExistent
+  Active
+  Zombie
+  ClosedByOwner
+  ClosedByLiquidation
+}
+
+enum TroveEventKind {
+  Updated
+  OwnerChanged
+  BatchMembershipChanged
+  DelegateChanged
+  Liquidated
+  Redeemed
+}
+
+# ---------------------------------------------------------------------------
+# Branch (one per collateral). Mirrors Ebisu's `Collateral` entity.
+# ---------------------------------------------------------------------------
+
+type Branch @entity {
+  id: ID! # collateral token SAC address
+  historyComplete: Boolean!
+  index: Int @index
+  token: Token!
+
+  troveManager: String!
+  troveNft: String!
+  stabilityPoolAddress: String!
+  borrowerOperations: String!
+  activePoolAddress: String!
+  branchManager: String!
+  sortedTroves: String
+
+  # Risk parameters (RiskParameters struct, 1e14 rates / 1e7 amounts)
+  minimumCollateralRatio: BigInt!
+  criticalCollateralRatio: BigInt!
+  shutdownCollateralRatio: BigInt!
+  batchCollateralRatioBuffer: BigInt!
+  minimumDebt: BigInt!
+  debtCap: BigInt!
+  minimumAnnualInterestRate: BigInt!
+  maximumAnnualInterestRate: BigInt!
+  maximumAnnualBatchFee: BigInt!
+  stabilityPoolYieldSplit: BigInt!
+  liquidationPenaltySp: BigInt!
+  liquidationPenaltyRedist: BigInt!
+  minimumStabilityPoolBalance: BigInt!
+  urgentRedemptionBonus: BigInt!
+  redemptionFeeFloor: BigInt!
+
+  # Pool balances, maintained from ActivePool / DefaultPool events
+  activeCollateral: BigInt!
+  activeDebt: BigInt!
+  defaultCollateral: BigInt!
+  defaultDebt: BigInt!
+  recordedDebt: BigInt!
+  weightedDebtSum: BigInt!
+
+  # Derived aggregates
+  totalCollateral: BigInt!
+  totalDebt: BigInt!
+  activeTroveCount: Int!
+
+  # Lifecycle
+  mintingPaused: Boolean!
+  shutdownAt: BigInt
+  shutdownPrice: BigInt
+  bootstrapped: Boolean!
+
+  # Latest price feed quote (1e14) and redemption base rate (1e14)
+  lastPrice: BigInt
+  lastPriceAt: BigInt
+  baseRate: BigInt!
+
+  # Cumulative protocol revenue
+  interestMinted: BigInt!
+  stabilityPoolYieldMinted: BigInt!
+  routerMinted: BigInt!
+
+  updatedAtLedger: Int!
+  updatedAt: Date!
+
+  troves: [Trove!]! @derivedFrom(field: "branch")
+  stabilityPool: StabilityPool @derivedFrom(field: "branch")
+}
+
+type Token @entity {
+  id: ID! # SAC address
+  code: String!
+  decimals: Int!
+  isStarUsd: Boolean!
+}
+
+# ---------------------------------------------------------------------------
+# Troves
+# ---------------------------------------------------------------------------
+
+type Trove @entity {
+  id: ID! # "<branchIndex>:<troveId>"
+  branch: Branch!
+  troveId: Float! @index # exact u32, including values above GraphQL Int's maximum
+
+  # Ownership is NOT on the Trove struct on-chain. It is joined from the
+  # TroveNFT standard events (mint/transfer/burn).
+  owner: String @index
+
+  status: TroveStatus!
+  collateral: BigInt!
+  debt: BigInt
+  stake: BigInt!
+  annualInterestRate: BigInt @index
+  batchManager: String @index
+  batchDebtShares: BigInt!
+  rewardSnapshotCollateral: BigInt!
+  rewardSnapshotDebt: BigInt!
+
+  # True while the trove occupies a position in SortedTroves. Ordering-hint
+  # queries filter on this and sort by [annualInterestRate, troveId], which is
+  # the same (rate, id) tuple the contract orders by. Indexed: getByFields
+  # requires it for periodic.ts's average-rate query.
+  inSortedList: Boolean! @index
+
+  createdAt: BigInt!
+  updatedAt: BigInt!
+  lastDebtUpdateAt: BigInt!
+  lastRateChangeAt: BigInt!
+  closedAt: BigInt
+
+  createdAtLedger: Int!
+  updatedAtLedger: Int!
+
+  interestBatch: InterestBatch
+  events: [TroveEvent!]! @derivedFrom(field: "trove")
+}
+
+type TroveEvent @entity {
+  id: ID! # "<txHash>:<eventIndex>"
+  trove: Trove!
+  branch: Branch!
+  kind: TroveEventKind!
+
+  collateral: BigInt!
+  debt: BigInt
+  annualInterestRate: BigInt
+  status: TroveStatus!
+
+  owner: String
+  batchManager: String
+
+  ledger: Int! @index
+  timestamp: Date!
+  txHash: String! @index
+}
+
+type BorrowerInfo @entity {
+  id: ID! # borrower address
+  troveCount: Int!
+  activeTroveCount: Int!
+  firstSeenLedger: Int!
+  updatedAtLedger: Int!
+}
+
+# ---------------------------------------------------------------------------
+# Interest rates, batches, delegates
+# ---------------------------------------------------------------------------
+
+type InterestRateBracket @entity {
+  id: ID! # "<branchIndex>:<rateFloored>"
+  branch: Branch!
+  rate: BigInt! @index
+  totalDebt: BigInt!
+  troveCount: Int!
+}
+
+type InterestBatch @entity {
+  id: ID! # "<branchIndex>:<managerAddress>"
+  branch: Branch!
+  manager: String! @index
+  recordedDebt: BigInt!
+  collateral: BigInt!
+  annualInterestRate: BigInt!
+  annualManagementFee: BigInt!
+  totalDebtShares: BigInt!
+  lastDebtUpdateAt: BigInt!
+  lastRateChangeAt: BigInt!
+  feesMinted: BigInt!
+  updatedAtLedger: Int!
+  troves: [Trove!]! @derivedFrom(field: "interestBatch")
+}
+
+type InterestDelegate @entity {
+  id: ID! # "<branchIndex>:<troveId>"
+  branch: Branch!
+  troveId: Float!
+  account: String! @index
+  minimumRate: BigInt!
+  maximumRate: BigInt!
+  minimumChangePeriod: BigInt!
+  updatedAtLedger: Int!
+}
+
+# ---------------------------------------------------------------------------
+# Stability pool
+# ---------------------------------------------------------------------------
+
+type StabilityPool @entity {
+  id: ID! # "<branchIndex>"
+  branch: Branch!
+  totalDeposits: BigInt
+  historyComplete: Boolean!
+  collateralBalance: BigInt!
+  product: BigInt!
+  currentScale: BigInt!
+  yieldMinted: BigInt!
+  depositorCount: Int!
+  updatedAtLedger: Int!
+  deposits: [StabilityPoolDeposit!]! @derivedFrom(field: "pool")
+}
+
+type StabilityPoolDeposit @entity {
+  id: ID! # "<branchIndex>:<depositor>"
+  pool: StabilityPool!
+  branch: Branch!
+  depositor: String! @index
+  deposit: BigInt!
+  snapshotProduct: BigInt!
+  snapshotScale: BigInt!
+  collateralPaidCumulative: BigInt!
+  yieldPaidCumulative: BigInt!
+  collateralClaimedCumulative: BigInt!
+  firstSeenLedger: Int!
+  updatedAtLedger: Int!
+}
+
+type StabilityPoolOffset @entity {
+  id: ID! # "<txHash>:<eventIndex>"
+  branch: Branch!
+  debtOffset: BigInt!
+  collateralGained: BigInt!
+  totalDeposits: BigInt!
+  product: BigInt!
+  scale: BigInt!
+  ledger: Int! @index
+  timestamp: Date!
+  txHash: String!
+}
+
+# ---------------------------------------------------------------------------
+# Collateral surplus (declared but never populated in the Ebisu subgraph;
+# Lucent emits surplus/accounted and surplus/claimed, so this one is real)
+# ---------------------------------------------------------------------------
+
+type CollSurplus @entity {
+  id: ID! # "<branchIndex>:<account>"
+  branch: Branch!
+  account: String! @index
+  claimable: BigInt!
+  claimedCumulative: BigInt!
+  updatedAtLedger: Int!
+}
+
+# ---------------------------------------------------------------------------
+# Liquidations and redemptions
+# ---------------------------------------------------------------------------
+
+type Liquidation @entity {
+  id: ID! # "<txHash>:<eventIndex>"
+  branch: Branch!
+  liquidator: String! @index
+  debtOffset: BigInt!
+  debtRedistributed: BigInt!
+  collateralToSp: BigInt!
+  collateralRedistributed: BigInt!
+  collateralSurplus: BigInt!
+  collateralCompensation: BigInt!
+  trovesLiquidated: Int!
+  price: BigInt
+  ledger: Int! @index
+  timestamp: Date!
+  txHash: String! @index
+}
+
+type Redemption @entity {
+  id: ID! # "<txHash>:<eventIndex>"
+  branch: Branch
+  redeemer: String! @index
+  # Branch-level RedemptionResult
+  requestedDebt: BigInt!
+  redeemedDebt: BigInt!
+  collateralSent: BigInt!
+  collateralFee: BigInt!
+  iterations: Int!
+  # Registry-level RegistryRedemptionResult adds these
+  allocatedDebt: BigInt
+  branchesUsed: Int
+  isRegistryLevel: Boolean!
+  ledger: Int! @index
+  timestamp: Date!
+  txHash: String! @index
+}
+
+# ---------------------------------------------------------------------------
+# Prices and time series
+# ---------------------------------------------------------------------------
+
+type PriceFeedPrice @entity {
+  id: ID! # "<priceFeedAddress>:<ledger>"
+  priceFeed: String!
+  price: BigInt!
+  updatedAt: BigInt!
+  ledger: Int! @index
+  timestamp: Date!
+}
+
+# Hourly rollup backing the frontend's chart windows. Named BranchHourStat to
+# avoid colliding with the point-in-time `BranchSnapshot` type that already
+# exists in frontend/src/adapters/query.ts.
+type BranchHourStat @entity {
+  id: ID! # "<branchIndex>:<hourStartUnix>"
+  branch: Branch!
+  hourStart: BigInt! @index
+  timestamp: Date!
+  totalCollateral: BigInt!
+  totalDebt: BigInt!
+  activeTroveCount: Int!
+  averageInterestRate: BigInt!
+  stabilityPoolDeposits: BigInt!
+  price: BigInt
+  collateralRatio: BigInt
+  baseRate: BigInt!
+  ledger: Int!
+}
+
+type ProtocolStat @entity {
+  id: ID! # "global"
+  starUsdSupply: BigInt
+  observedSupplyDelta: BigInt!
+  totalBranches: Int!
+  # Indexer's own bootstrap-from-reads completion, distinct from Branch.bootstrapped
+  # (the protocol's admin-bootstrap-trove flag). Set only once seeding succeeds
+  # end to end, so a partial failure is retried on the next block.
+  indexerBootstrapped: Boolean!
+  updatedAtLedger: Int!
+  updatedAt: Date!
+}
+
+# ---------------------------------------------------------------------------
+# Operational: reconciliation drift against direct contract reads.
+# Phase 11 exit evidence requires indexed views to reconcile with contract
+# state; this records every check so drift is queryable, not just logged.
+# ---------------------------------------------------------------------------
+
+type ReconcileCheck @entity {
+  id: ID! # "<branchIndex>:<ledger>"
+  branch: Branch!
+  ledger: Int! @index
+  timestamp: Date!
+  ok: Boolean! @index
+  outcome: String!
+  fields: String!
+  drift: String
+}
+
+# Live observations NEVER overwrite the event projection above. All are
+# ordinary SubQuery entities in the same schema and generated GraphQL API.
+type IndexerState @entity {
+  id: ID!
+  fingerprint: String!
+  historyMode: String!
+  historyStartLedger: Int!
+  indexedLedger: Int!
+  nextScanId: Float!
+  upperTroveId: Float!
+  discoveryComplete: Boolean!
+  nextAttemptAt: Date!
+  failures: Int!
+  lastError: String
+  lastSuccessfulReadAt: Date
+  branchCursor: Int
+}
+
+type TroveObservation @entity @compositeIndexes(fields: [["branchId", "owner", "troveId"]]) {
+  id: ID!
+  branchId: String! @index
+  troveId: Float! @index
+  owner: String @index
+  status: TroveStatus!
+  collateral: BigInt!
+  recordedDebt: BigInt
+  annualInterestRate: BigInt
+  batchManager: String @index
+  observedLedger: Int!
+  observedAt: Date!
+}
+
+type SortedTroveNode @entity @compositeIndexes(fields: [["branchId", "annualInterestRate", "troveId"]]) {
+  id: ID!
+  branchId: String! @index
+  troveId: Float! @index
+  annualInterestRate: BigInt! @index
+  previousId: Float
+  nextId: Float
+  observedLedger: Int!
+  observedAt: Date!
+}
+
+type BatchObservation @entity {
+  id: ID!
+  branchId: String! @index
+  manager: String! @index
+  recordedDebt: BigInt!
+  totalDebtShares: BigInt!
+  annualInterestRate: BigInt!
+  observedLedger: Int!
+  observedAt: Date!
+}
+
+type ContractObservation @entity {
+  id: ID!
+  contract: String! @index
+  method: String! @index
+  value: String # JSON; integer values serialized as decimal strings
+  observedLedger: Int
+  observedAt: Date!
+  error: String
+}
+
+type RefreshRequest @entity {
+  id: ID!
+  branchId: String! @index
+  troveId: Float!
+  pending: Boolean! @index
+}
+
+type ProtocolEvent @entity {
+  id: ID!
+  contract: String! @index
+  eventKey: String! @index
+  payload: String!
+  ledger: Int! @index
+  timestamp: Date!
+  txHash: String! @index
+}
+
+# Durable routing; survives mapping-worker restarts and block rollback.
+type BranchContract @entity {
+  id: ID!
+  branchId: String! @index
+  role: String!
+}

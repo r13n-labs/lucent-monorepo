@@ -1,0 +1,73 @@
+# Mainnet deployment inputs. Copy to .env.mainnet.local
+# before adding account details; that filename is ignored by Git.
+# Use scripts/mainnet/{deploy,verify,activate-branch,bootstrap-branch,launch,handover-admin}.sh.
+# Bootstrap leaves borrowing paused; the deployer launches before admin handover.
+# Blank fields below are pending decisions, not approved fallback defaults.
+
+LUCENT_NETWORK=public
+LUCENT_HORIZON_URL=https://horizon.stellar.org
+LUCENT_RPC_URL=https://mainnet.sorobanrpc.com
+LUCENT_DEPLOYMENT_PROFILE=config/branches/mainnet-xlm-reflector-redstone.json
+LUCENT_MANIFEST=deployments/mainnet-xlm.json
+LUCENT_STAR_USD_ASSET_CODE=starUSD
+
+# Mainnet accounts will be supplied separately. _SOURCE values are Stellar
+# CLI identity aliases for the initial deployer and issuer, never secret keys.
+# Treasury is the final protocol admin: a funded Stellar G-account multisig.
+# Medium and high thresholds must require multiple Ed25519 signers. The scripts
+# export unsigned XDR for its trustline, admin acceptance and branch guardian; no treasury
+# private key/CLI alias is required. Deployer, issuer and treasury must differ.
+# Unassigned pause guardian roles follow the admin handover to the treasury.
+LUCENT_ADMIN_SOURCE=
+LUCENT_STAR_USD_ISSUER_SOURCE=
+LUCENT_ADMIN_ADDRESS=
+LUCENT_STAR_USD_ISSUER_ADDRESS=
+LUCENT_TREASURY_ADDRESS=
+# Existing roles: registry guardian can pause any branch; branch guardian only
+# this XLM branch. Neither can unpause or upgrade. Blank keeps the admin default.
+# The branch guardian is assigned by multisig after admin acceptance (one extra
+# signing request), so assigning the deployer persists through the handover.
+LUCENT_REGISTRY_PAUSE_GUARDIAN_ADDRESS=
+LUCENT_BRANCH_PAUSE_GUARDIAN_ADDRESS=
+# The scripts pin the public-network passphrase and verify RPC/Horizon identity.
+
+# Deployment requires the on-chain renderer; no metadata URL or server is needed.
+# Leave BASE_URI blank. An optional fallback for an unbound collection may be
+# supplied as an HTTPS URL ending in / (BASE_URI + decimal id).
+# Name/symbol/base URI have no admin setter in the current contract.
+LUCENT_TROVE_NFT_NAME="Lucent XLM Trove"
+LUCENT_TROVE_NFT_SYMBOL=LUCENTXLM
+LUCENT_TROVE_NFT_BASE_URI=
+
+# Initial protocol-owned trove: mint 500 starUSD to the borrower.
+# Token amounts use 7 decimals. Upfront fees are added to recorded debt.
+LUCENT_BOOTSTRAP_BORROWED=5000000000
+# Fixed collateral: 6,828 XLM, rounded up from USD 1,000 on 2026-11-12.
+# Accepted dual-oracle price: USD 0.14645936/XLM (ledger 65433578).
+# Token amounts use 7 decimals; this amount is fixed, not automatically repriced.
+LUCENT_BOOTSTRAP_COLLATERAL=68280000000
+# Approved first-trove annual rate: 5%, using 14-decimal rate precision.
+LUCENT_BOOTSTRAP_ANNUAL_RATE=5000000000000
+# Maximum accepted upfront fee: 5 starUSD, over 10x the expected ~0.47945.
+# This caps the transaction's fee; it does not change the calculated fee.
+LUCENT_BOOTSTRAP_MAXIMUM_UPFRONT_FEE=50000000
+# First-trove verification minimum: 150%, matching branch CCR. The fixed
+# collateral targets about 200% at the captured price; protocol MCR is 132%.
+LUCENT_BOOTSTRAP_MINIMUM_COLLATERAL_RATIO=150000000000000
+
+# Initial Stability Pool funding is separate and remains unselected.
+# Deploy/bootstrap automatically extend release state to the live network TTL
+# maximum, paid by the admin/deployer; reserve XLM for this additional rent.
+# Keeper-bot (liquidation, redemption, TTL) mainnet configuration lives in
+# bot/config/mainnet-*.env.example; see bot/docs/mainnet-relaxed-rules.md for the relaxed rules.
+# No irreversible-action confirmations are enabled in this template.
+# Required per phase (set at invocation after review):
+# deploy: LUCENT_CONFIRM_MAINNET_DEPLOY=yes LUCENT_CONFIRM_STAR_USD_ISSUER_LOCK=yes
+# activate-branch: LUCENT_CONFIRM_BRANCH_ACTIVATION=yes
+# bootstrap-branch: LUCENT_CONFIRM_BRANCH_BOOTSTRAP=yes
+# launch: LUCENT_CONFIRM_PUBLIC_LAUNCH=yes
+# handover-admin: LUCENT_CONFIRM_ADMIN_HANDOVER=yes (after recorded launch)
+# A phase exits 75 when external signatures are needed. Sign the exported XDR,
+# then rerun with LUCENT_SIGNED_TRANSACTION_FILE=/absolute/path/to/signed.xdr.
+# Expired requests can be renewed with LUCENT_REFRESH_SIGNING_REQUEST=yes;
+# inspect unresolved submissions before refreshing. See scripts/testnet/README.md.

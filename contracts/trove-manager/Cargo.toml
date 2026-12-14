@@ -1,0 +1,20 @@
+[package]
+name = "trove-manager"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+protocol-shared = { path = "../shared" }
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+protocol-shared = { path = "../shared", features = ["testutils"] }
+active-pool = { path = "../active-pool" }
+coll-surplus-pool = { path = "../coll-surplus-pool" }
+default-pool = { path = "../default-pool" }
+soroban-sdk = { workspace = true, features = ["testutils"] }

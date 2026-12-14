@@ -1,0 +1,66 @@
+groups:
+  - name: lucent-ttl
+    rules:
+      - alert: LucentTtlInventoryIncomplete
+        expr: lucent_ttl_production_ready != 1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: Lucent TTL inventory is not production-ready
+      - alert: LucentTtlCriticalTarget
+        expr: sum(lucent_ttl_targets{state=~"critical|missing|incompatible"}) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Lucent has a critical, missing, or incompatible TTL target
+      - alert: LucentTtlEmergencyMargin
+        expr: lucent_ttl_emergency_targets > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Lucent state is inside the emergency TTL margin
+      - alert: LucentTtlReadRpcUnavailable
+        expr: lucent_ttl_read_rpc_quorum_ready != 1
+        for: 5m
+        labels:
+          severity: error
+        annotations:
+          summary: Lucent TTL read RPC availability is below the configured quorum
+      - alert: LucentTtlSubmitRpcUnavailable
+        expr: sum(lucent_ttl_rpc_healthy{role="submit"}) < 1
+        for: 5m
+        labels:
+          severity: error
+        annotations:
+          summary: The pinned Lucent TTL submit RPC is unavailable
+      - alert: LucentTtlSignerUnavailable
+        expr: lucent_ttl_signer_ready != 1
+        for: 5m
+        labels:
+          severity: error
+        annotations:
+          summary: The Lucent TTL signer is unavailable
+      - alert: LucentTtlSignerUnderfunded
+        expr: lucent_ttl_signer_balance_ready != 1
+        for: 5m
+        labels:
+          severity: error
+        annotations:
+          summary: The Lucent TTL signer is underfunded or its balance is unavailable
+      - alert: LucentTtlRecoveryPending
+        expr: lucent_ttl_unresolved_attempts > 0
+        for: 3m
+        labels:
+          severity: error
+        annotations:
+          summary: A Lucent TTL transaction requires recovery
+      - alert: LucentTtlSoftBudgetExceeded
+        expr: lucent_ttl_daily_soft_budget_exceeded == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Lucent TTL rolling spend exceeded its soft budget

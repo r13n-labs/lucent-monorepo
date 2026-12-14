@@ -1,0 +1,140 @@
+name: Bot testnet monitor-only smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: Soak duration in seconds
+        required: true
+        default: "1800"
+
+defaults:
+  run:
+    working-directory: bot
+
+permissions:
+  contents: read
+
+jobs:
+  monitor-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: bot/package-lock.json
+
+      - name: Install and build
+        run: npm ci && npm run build
+
+      - name: Select manifest viewer account
+        run: echo "VIEWER_PUBLIC_KEY=$(jq -r '.accounts.admin' "${GITHUB_WORKSPACE}/bot/config/testnet-xlm.json")" >> "$GITHUB_ENV"
+
+      - name: Start monitor-only bot
+        env:
+          LUCENT_ENV: testnet
+          LUCENT_DEPLOYMENT_FILE: ${{ github.workspace }}/bot/config/testnet-xlm.json
+          LUCENT_RPC_URLS: https://soroban-testnet.stellar.org
+          LUCENT_SUBMIT_RPC_URL: https://soroban-testnet.stellar.org
+          LUCENT_HORIZON_URL: https://horizon-testnet.stellar.org
+          LUCENT_NETWORK_PASSPHRASE: Test SDF Network ; September 2015
+          EXECUTION_ENABLED: "false"
+          ALLOW_TESTNET_EXECUTION: "false"
+          LIQUIDATOR_SECRET: ""
+          DATA_PATH: ${{ runner.temp }}/lucent-liquidation.sqlite
+        run: |
+          node dist/entrypoints/liquidation-main.js > "${RUNNER_TEMP}/lucent-liquidation.log" 2>&1 &
+          echo $! > "${RUNNER_TEMP}/lucent-liquidation.pid"
+          for _attempt in $(seq 1 120); do
+            curl -fsS http://127.0.0.1:3000/health/live && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Run monitor-only soak
+        run: npm run smoke:testnet
+        env:
+          SOAK_DURATION_SECONDS: ${{ inputs.duration_seconds }}
+          SOAK_MIN_RECONCILIATIONS: "2"
+
+      - name: Stop bot
+        if: always()
+        run: kill "$(cat "${RUNNER_TEMP}/lucent-liquidation.pid")" || true
+
+      - name: Upload bot log on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: testnet-smoke-${{ github.run_id }}
+          path: ${{ runner.temp }}/lucent-liquidation.log
+          retention-days: 7
+
+  ttl-monitor-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: bot/package-lock.json
+
+      - name: Install and build
+        run: npm ci && npm run build
+
+      - name: Start fail-closed TTL monitor
+        env:
+          LUCENT_ENV: testnet
+          LUCENT_DEPLOYMENT_FILE: ${{ github.workspace }}/bot/config/testnet-xlm.json
+          LUCENT_RPC_URLS: https://soroban-testnet.stellar.org
+          LUCENT_SUBMIT_RPC_URL: https://soroban-testnet.stellar.org
+          LUCENT_HORIZON_URL: https://horizon-testnet.stellar.org
+          LUCENT_NETWORK_PASSPHRASE: Test SDF Network ; September 2015
+          TTL_EXECUTION_ENABLED: "false"
+          TTL_SUBMIT_ENABLED: "false"
+          TTL_ALLOW_TESTNET_EXECUTION: "false"
+          TTL_KEEPER_SECRET: ""
+          TTL_DATA_PATH: ${{ runner.temp }}/lucent-ttl.sqlite
+          TTL_AUDIT_INTERVAL_MS: "60000"
+          TTL_MAX_SNAPSHOT_AGE_MS: "120000"
+          TTL_HOST: 127.0.0.1
+          TTL_PORT: "3002"
+        run: |
+          node dist/entrypoints/ttl-main.js > "${RUNNER_TEMP}/lucent-ttl.log" 2>&1 &
+          echo $! > "${RUNNER_TEMP}/lucent-ttl.pid"
+          for _attempt in $(seq 1 180); do
+            if curl -fsS http://127.0.0.1:3002/v1/ttl/status | jq -e '.lastSuccessAt != null'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Run fail-closed TTL soak
+        run: npm run smoke:ttl:testnet
+        env:
+          TTL_SOAK_DURATION_SECONDS: ${{ inputs.duration_seconds }}
+          TTL_SOAK_MIN_AUDITS: "2"
+          TTL_SOAK_EXPECT_READY: "false"
+
+      - name: Stop TTL monitor
+        if: always()
+        run: kill "$(cat "${RUNNER_TEMP}/lucent-ttl.pid")" || true
+
+      - name: Upload TTL log on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: testnet-ttl-smoke-${{ github.run_id }}
+          path: ${{ runner.temp }}/lucent-ttl.log
+          retention-days: 7

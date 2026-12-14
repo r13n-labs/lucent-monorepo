@@ -1,0 +1,21 @@
+[package]
+name = "collateral-registry"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[features]
+# Test-only build used by scripts/test-collateral-registry-upgrade.sh. Never
+# enable this feature for a production deployment artifact.
+upgrade-rehearsal-v2 = []
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+protocol-shared = { path = "../shared" }
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

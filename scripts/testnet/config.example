@@ -1,0 +1,51 @@
+# Copy this file outside version control and pass its path as LUCENT_ENV_FILE.
+# Values ending in _SOURCE should be Stellar CLI identity aliases, not secret
+# keys. The three deployment identities must be funded on testnet. The issuer
+# must be separate from the admin because deploy.sh permanently locks it after
+# transferring SAC administration to StarUSDController.
+
+LUCENT_NETWORK=testnet
+# Optional override; account-lock verification defaults to public testnet Horizon.
+# LUCENT_HORIZON_URL=https://horizon-testnet.stellar.org
+LUCENT_ADMIN_SOURCE=lucent-admin
+LUCENT_STAR_USD_ISSUER_SOURCE=lucent-starusd-issuer
+LUCENT_TREASURY_SOURCE=lucent-treasury
+
+# Three separately funded identities used only by journey-suite.sh. The suite
+# creates their starUSD trustlines, uses real account authorization, and cleans
+# up every active trove it creates.
+LUCENT_JOURNEY_A_SOURCE=lucent-journey-a
+LUCENT_JOURNEY_B_SOURCE=lucent-journey-b
+LUCENT_JOURNEY_C_SOURCE=lucent-journey-c
+
+# Optional address overrides for hardware-wallet or custom signer setups.
+# LUCENT_ADMIN_ADDRESS=G...
+# LUCENT_STAR_USD_ISSUER_ADDRESS=G...
+# LUCENT_TREASURY_ADDRESS=G...
+
+LUCENT_STAR_USD_ASSET_CODE=starUSD
+# Reviewed, version-controlled branch economics and mock-oracle settings.
+LUCENT_DEPLOYMENT_PROFILE=config/branches/testnet-xlm.json
+# The reviewed current deployment uses this canonical path. Move any
+# superseded manifest into deployments/archive/ before starting fresh.
+LUCENT_MANIFEST=deployments/testnet-xlm.json
+
+# Immutable TroveNFT collection metadata. Review before first deployment.
+LUCENT_TROVE_NFT_BASE_URI=https://testnet.lucent.money/troves/xlm/
+LUCENT_TROVE_NFT_NAME="Lucent XLM Trove"
+LUCENT_TROVE_NFT_SYMBOL=LUCENTXLM
+
+# Required only when running deploy.sh. This confirms the irreversible action
+# that disables every classic issuance path from the starUSD issuer account.
+# Prefer setting it on the deploy command rather than keeping it in this file.
+# LUCENT_CONFIRM_STAR_USD_ISSUER_LOCK=yes
+
+# Required only when running bootstrap-branch.sh after branch activation. This
+# opens the first trove as the admin before enabling public debt minting.
+# LUCENT_CONFIRM_BRANCH_BOOTSTRAP=yes
+# Optional: require the verified bootstrap trove to remain at or above 500%
+# collateralization before public minting is enabled (14-decimal rate scale).
+# LUCENT_BOOTSTRAP_MINIMUM_COLLATERAL_RATIO=500000000000000
+
+# Deployment rejects a dirty worktree unless this is explicitly set to 1.
+# LUCENT_ALLOW_DIRTY=1

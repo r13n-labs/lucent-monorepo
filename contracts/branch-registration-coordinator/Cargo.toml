@@ -1,0 +1,17 @@
+[package]
+name = "branch-registration-coordinator"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+protocol-shared = { path = "../shared" }
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+collateral-registry = { path = "../collateral-registry" }
+soroban-sdk = { workspace = true, features = ["testutils"] }

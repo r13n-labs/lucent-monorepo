@@ -1,0 +1,98 @@
+name: Bot CI
+
+on:
+  pull_request:
+    paths:
+      - "bot/**"
+      - "scripts/testnet/deploy.sh"
+      - ".github/workflows/bot-ci.yml"
+  push:
+    branches: [dev, main]
+    paths:
+      - "bot/**"
+      - "scripts/testnet/deploy.sh"
+      - ".github/workflows/bot-ci.yml"
+
+defaults:
+  run:
+    working-directory: bot
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  redemption-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy --target wasm32v1-none
+      - name: Verify funded executor
+        working-directory: bot/contracts/redemption-executor
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --lib -- -D warnings
+          cargo test --locked
+          cargo build --locked --release --target wasm32v1-none
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: bot/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Static checks and tests
+        run: npm run check
+
+      - name: Production build
+        run: npm run build
+
+      - name: Validate stack and binding provenance
+        run: npm run validate:provenance
+
+      - name: Scan repository files for supported secret formats
+        run: npm run scan:secrets
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build production container
+        run: docker build --tag lucent-liquidation-bot:${{ github.sha }} .
+
+      - name: Build monitoring container
+        run: docker build --file Dockerfile.monitoring --tag lucent-monitoring:${{ github.sha }} .
+
+      - name: Verify container runtime, user and native SQLite module
+        run: |
+          for image in lucent-liquidation-bot lucent-monitoring; do
+            test "$(docker image inspect "$image:${{ github.sha }}" --format '{{.Config.User}}')" = node
+            docker run --rm --entrypoint node "$image:${{ github.sha }}" --version
+            docker run --rm --entrypoint node "$image:${{ github.sha }}" -e \
+              'const Database = require("better-sqlite3"); const db = new Database(":memory:"); if (db.prepare("select 1 as ok").get().ok !== 1) process.exit(1); db.close(); console.log("better-sqlite3 ok")'
+          done
+
+      - name: Scan container
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          version: v0.70.0
+          image-ref: lucent-liquidation-bot:${{ github.sha }}
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true

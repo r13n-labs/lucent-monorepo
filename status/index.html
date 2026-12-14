@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121212" />
+    <meta
+      name="description"
+      content="Live operational status of the Lucent protocol: RPC, indexer, oracle, risk checks, keepers and recent protocol activity."
+    />
+    <title>Lucent Status</title>
+    <!-- Start the data requests in parallel with the JS bundle; useMonitor's
+         first fetch() reuses these (same URL, CORS mode, no custom headers). -->
+    <link rel="preload" href="/api/status" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/api/events" as="fetch" crossorigin="anonymous" />  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
