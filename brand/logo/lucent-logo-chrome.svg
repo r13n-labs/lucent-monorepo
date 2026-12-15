@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="256" viewBox="0 0 1024 256" role="img" aria-label="Lucent">
+  <defs>
+    <path id="lucent-logo-chrome-star" fill-rule="evenodd" d="M128 7C140 7 149.7 15.5 153 28C162.8 64.5 191.5 93.2 228 103C240.5 106.3 249 116 249 128S240.5 149.7 228 153C191.5 162.8 162.8 191.5 153 228C149.7 240.5 140 249 128 249S106.3 240.5 103 228C93.2 191.5 64.5 162.8 28 153C15.5 149.7 7 140 7 128S15.5 106.3 28 103C64.5 93.2 93.2 64.5 103 28C106.3 15.5 116 7 128 7ZM128 38C115.6 81.2 81.2 115.6 38 128C81.2 140.4 115.6 174.8 128 218C140.4 174.8 174.8 140.4 218 128C174.8 115.6 140.4 81.2 128 38Z"/>
+    <linearGradient id="lucent-logo-chrome-body" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#19366b"/>
+      <stop offset="1.5%" stop-color="#c1e5ff"/>
+      <stop offset="2%" stop-color="#ffffff"/>
+      <stop offset="3%" stop-color="#6895cb"/>
+      <stop offset="5%" stop-color="#eaf9ff"/>
+      <stop offset="7%" stop-color="#c9e5ff"/>
+      <stop offset="9%" stop-color="#739bce"/>
+      <stop offset="11%" stop-color="#fdffff"/>
+      <stop offset="13%" stop-color="#a2beef"/>
+      <stop offset="28%" stop-color="#b6d9ff"/>
+      <stop offset="36%" stop-color="#e3f6ff"/>
+      <stop offset="40%" stop-color="#4864a2"/>
+      <stop offset="44%" stop-color="#23375d"/>
+      <stop offset="46%" stop-color="#1e2c44"/>
+      <stop offset="50%" stop-color="#304973"/>
+      <stop offset="51%" stop-color="#253b66"/>
+      <stop offset="54%" stop-color="#141c30"/>
+      <stop offset="57%" stop-color="#47668c"/>
+      <stop offset="62%" stop-color="#cfecff"/>
+      <stop offset="68%" stop-color="#91b0da"/>
+      <stop offset="78%" stop-color="#284278"/>
+      <stop offset="84%" stop-color="#7791cc"/>
+      <stop offset="87%" stop-color="#a4b8e7"/>
+      <stop offset="90%" stop-color="#ffffff"/>
+      <stop offset="94%" stop-color="#9bcefc"/>
+      <stop offset="96%" stop-color="#436da0"/>
+      <stop offset="98%" stop-color="#ffffff"/>
+      <stop offset="99%" stop-color="#c1e5ff"/>
+      <stop offset="100%" stop-color="#0d2953"/>
+    </linearGradient>
+    <radialGradient id="lucent-logo-chrome-ne" gradientUnits="userSpaceOnUse" cx="263" cy="-7" r="144">
+      <stop offset="79%" stop-color="#0c245f" stop-opacity="0"/>
+      <stop offset="80%" stop-color="#1d427c"/>
+      <stop offset="81%" stop-color="#c6ecff"/>
+      <stop offset="81.9%" stop-color="#6a91c5"/>
+      <stop offset="82.8%" stop-color="#d4efff"/>
+      <stop offset="85%" stop-color="#ecf8ff"/>
+      <stop offset="88%" stop-color="#a5c4ea"/>
+      <stop offset="89.2%" stop-color="#effaff"/>
+      <stop offset="90%" stop-color="#5475a5"/>
+      <stop offset="91.6%" stop-color="#264777"/>
+      <stop offset="94.4%" stop-color="#101d39"/>
+      <stop offset="95.5%" stop-color="#2f4e85"/>
+      <stop offset="97%" stop-color="#daeaff"/>
+      <stop offset="98%" stop-color="#ffffff"/>
+      <stop offset="99%" stop-color="#597fbe"/>
+      <stop offset="100%" stop-color="#0a2959" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lucent-logo-chrome-nw" gradientUnits="userSpaceOnUse" cx="-7" cy="-7" r="144">
+      <stop offset="79%" stop-color="#092456" stop-opacity="0"/>
+      <stop offset="80%" stop-color="#335488"/>
+      <stop offset="80.75%" stop-color="#233858"/>
+      <stop offset="81.45%" stop-color="#b4dbff"/>
+      <stop offset="82.4%" stop-color="#6f93c7"/>
+      <stop offset="83%" stop-color="#283f60"/>
+      <stop offset="84%" stop-color="#1f304b"/>
+      <stop offset="86.5%" stop-color="#1d2c46"/>
+      <stop offset="88.2%" stop-color="#375886"/>
+      <stop offset="89%" stop-color="#779ac6"/>
+      <stop offset="89.8%" stop-color="#254676"/>
+      <stop offset="90.6%" stop-color="#4d76ab"/>
+      <stop offset="92.4%" stop-color="#d4eeff"/>
+      <stop offset="94.8%" stop-color="#ffffff"/>
+      <stop offset="97%" stop-color="#edf6ff"/>
+      <stop offset="98.4%" stop-color="#9ebcfa"/>
+      <stop offset="99.2%" stop-color="#5a82c5"/>
+      <stop offset="100%" stop-color="#112142" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lucent-logo-chrome-se" cx="263" cy="263" r="144" xlink:href="#lucent-logo-chrome-nw"/>
+    <radialGradient id="lucent-logo-chrome-sw" cx="-7" cy="263" r="144" xlink:href="#lucent-logo-chrome-ne"/>
+    <radialGradient id="lucent-logo-chrome-top" gradientUnits="userSpaceOnUse" cx="128" cy="-2" r="49">
+      <stop offset="0%" stop-color="#294977"/>
+      <stop offset="7%" stop-color="#feffff"/>
+      <stop offset="12%" stop-color="#88afd6"/>
+      <stop offset="23%" stop-color="#effaff" stop-opacity="0.95"/>
+      <stop offset="42%" stop-color="#c2dafa" stop-opacity="0.87"/>
+      <stop offset="58%" stop-color="#789bcd" stop-opacity="0.65"/>
+      <stop offset="77%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#87c1ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lucent-logo-chrome-bottom" cx="128" cy="258" r="49" xlink:href="#lucent-logo-chrome-top"/>
+    <radialGradient id="lucent-logo-chrome-left" gradientUnits="userSpaceOnUse" cx="-3" cy="128" r="52">
+      <stop offset="0%" stop-color="#1e3959"/>
+      <stop offset="7%" stop-color="#b4d4f1"/>
+      <stop offset="14%" stop-color="#43648c"/>
+      <stop offset="23%" stop-color="#16273d"/>
+      <stop offset="35%" stop-color="#172b48" stop-opacity="0.97"/>
+      <stop offset="55%" stop-color="#31588f" stop-opacity="0.85"/>
+      <stop offset="65%" stop-color="#adc3e3" stop-opacity="0.62"/>
+      <stop offset="79%" stop-color="#f1faff" stop-opacity="0.3"/>
+      <stop offset="90%" stop-color="#fffefe" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#90b2ed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lucent-logo-chrome-right" cx="259" cy="128" r="52" xlink:href="#lucent-logo-chrome-left"/>
+    <radialGradient id="lucent-logo-chrome-shine" gradientUnits="userSpaceOnUse" cx="95" cy="64" r="27">
+      <stop offset="0%" stop-color="#effaff" stop-opacity="0.29"/>
+      <stop offset="20%" stop-color="#acc7fb" stop-opacity="0.2"/>
+      <stop offset="60%" stop-color="#88b6f4" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#87c1ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lucent-logo-chrome-reflection" cx="161" cy="192" r="27" xlink:href="#lucent-logo-chrome-shine"/>
+    <radialGradient id="lucent-logo-chrome-shinet" gradientUnits="userSpaceOnUse" cx="127" cy="32" r="16">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="63%" stop-color="#c9e3ff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#c9e3ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lucent-logo-chrome-shineb" cx="129" cy="224" r="16" xlink:href="#lucent-logo-chrome-shinet"/>
+    <radialGradient id="lucent-logo-chrome-shinel" cx="36" cy="130" r="16" xlink:href="#lucent-logo-chrome-shinet"/>
+    <radialGradient id="lucent-logo-chrome-shiner" cx="220" cy="126" r="16" xlink:href="#lucent-logo-chrome-shinet"/>
+  </defs>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-body)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-ne)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-nw)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-se)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-sw)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-top)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-bottom)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-left)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-right)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-shine)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-reflection)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-shinet)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-shineb)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-shinel)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="url(#lucent-logo-chrome-shiner)"/>
+  <use xlink:href="#lucent-logo-chrome-star" fill="none" stroke="#284b92" stroke-width="1.2" stroke-opacity=".70" stroke-linejoin="round"/>
+  <g id="lucent-logo-chrome-edges">
+    <path d="M99 44C104 32 102 8 128 8C150 8 153 30 155 37C151 28 147 10.7 128 10.7C108 10.7 105 29 99 44Z" fill="#ffffff" opacity=".84"/>
+    <path d="M103 37Q109 11 129 12Q142 12 150 28C141 16 136 15 129 15C113 15 108 27 103 37Z" fill="#294d91" opacity=".44"/>
+    <path d="M98 51C106 33 108 20 124 18C113 22 110 29 98 51Z" fill="#ffffff" opacity=".69"/>
+    <path d="M44 99C30 104 9 105 9 128C9 144 22 149 31 151C18 146 12 139 12 128C12 112 23 107 44 99Z" fill="#accffe" opacity=".8"/>
+    <path d="M13 124C15 112 28 110 40 107C24 113 21 117 13 124Z" fill="#f0f9ff" opacity=".46"/>
+    <path d="M18 137C35 127 49 139 66 146C49 140 35 130 18 137Z" fill="#effaff" opacity=".8"/>
+  </g>
+  <use xlink:href="#lucent-logo-chrome-edges" transform="rotate(180 128 128)"/>
+  <path fill="#101622" transform="translate(300 206.5) scale(.225 -.225)" d="M0 0V710H130V40.4L59.4 113.2H466.6V0ZM727 -12Q645.6 -12 598.5 41.5Q551.4 95 551.4 190.2V534H679.4V221.6Q679.4 154.6 701.5 123.3Q723.6 92 769.8 92Q821.6 92 850.4 126.5Q879.2 161 879.2 226.8V534H1007.2V0H889.6L886.8 146.6L903.4 141.6Q890.6 66.2 845.6 27.1Q800.6 -12 727 -12ZM1354.8 -12Q1275.2 -12 1216.3 22.4Q1157.4 56.8 1124.8 119.7Q1092.2 182.6 1092.2 267Q1092.2 351.4 1124.8 413.8Q1157.4 476.2 1216.3 511.1Q1275.2 546 1354.8 546Q1422.6 546 1475.9 522.1Q1529.2 498.2 1562.6 453.4Q1596 408.6 1604.2 344.8L1471.8 338Q1464 389 1432.6 415.5Q1401.2 442 1354.8 442Q1293 442 1258.8 395.7Q1224.6 349.4 1224.6 267Q1224.6 184.2 1258.8 137.9Q1293 91.6 1354.8 91.6Q1401.6 91.6 1433.2 119Q1464.8 146.4 1471.8 202.8L1604.2 196.8Q1596.4 133 1563.4 86.1Q1530.4 39.2 1477.1 13.6Q1423.8 -12 1354.8 -12ZM1908.6 -12Q1828.8 -12 1770.1 22.4Q1711.4 56.8 1679.3 119.7Q1647.2 182.6 1647.2 267Q1647.2 351.4 1679.3 413.8Q1711.4 476.2 1769.5 511.1Q1827.6 546 1906.2 546Q1982.4 546 2039.6 511.9Q2096.8 477.8 2128.1 413.8Q2159.4 349.8 2159.4 260V231.4H1780Q1783.8 160.8 1818.3 125.6Q1852.8 90.4 1910.2 90.4Q1953 90.4 1981.3 109.5Q2009.6 128.6 2021 163.8L2151.8 155.6Q2130.4 78.2 2065.7 33.1Q2001 -12 1908.6 -12ZM1780 317.4H2026.6Q2022.6 382.4 1989.9 413.8Q1957.2 445.2 1906.2 445.2Q1854.8 445.2 1821.3 412.3Q1787.8 379.4 1780 317.4ZM2244.4 0V534H2360.2L2365.2 384.2L2349.6 390.4Q2358 446.2 2382.8 480.3Q2407.6 514.4 2443.9 530.2Q2480.2 546 2523.2 546Q2582.2 546 2622.5 520.2Q2662.8 494.4 2683.7 448.9Q2704.6 403.4 2704.6 343.4V0H2576.6V302.2Q2576.6 347.2 2567.9 378.3Q2559.2 409.4 2538.8 425.7Q2518.4 442 2484 442Q2432.6 442 2402.5 406.1Q2372.4 370.2 2372.4 302.2V0ZM3033.6 0Q2954 0 2916.5 36.8Q2879 73.6 2879 152.8V659.2H3007V165.2Q3007 127.6 3023.2 113.4Q3039.4 99.2 3072.8 99.2H3148V0ZM2795.4 434.8V534H3148V434.8Z"/>
+</svg>
