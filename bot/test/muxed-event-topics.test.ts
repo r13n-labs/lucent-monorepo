@@ -58,13 +58,14 @@ function serveEvents(
   events: (Omit<ReturnType<typeof rawEvent>, "inSuccessfulContractCall"> & {
     inSuccessfulContractCall?: boolean;
   })[],
+  cursor = "0000000000000000200-0000000001",
 ): void {
   const body = JSON.stringify({
     jsonrpc: "2.0",
     id: 1,
     result: {
       events,
-      cursor: "0000000000000000200-0000000001",
+      cursor,
       latestLedger: 200,
       oldestLedger: 1,
       latestLedgerCloseTime: "1000",
@@ -157,6 +158,34 @@ describe("TTL inventory reader", () => {
   );
   const ttlBranch = deployment.branches[0];
   if (!ttlBranch) throw new Error("test deployment has no branch");
+
+  it("discovers actors from current RPC events that omit the success flag", async () => {
+    const event = rawEvent(
+      ttlBranch.contracts.stabilityPool,
+      [symbol("stability_pool"), symbol("deposit"), Address.fromString(CONTRACT).toScVal()],
+      1,
+    );
+    const { inSuccessfulContractCall: _legacy, ...current } = event;
+    serveEvents([current, { ...event, inSuccessfulContractCall: false }]);
+    const source = new StellarTtlPersistentEventSource(new RpcPool(["http://rpc.invalid"]), 10);
+
+    const page = await source.readPage(ttlBranch, { startLedger: 50n });
+
+    expect(page.events).toHaveLength(1);
+    expect(page.discoveries).toMatchObject([{ actorId: CONTRACT }]);
+  });
+
+  it.each([
+    { scanned: 150n, fullPage: true },
+    { scanned: 200n, fullPage: false },
+  ])("checkpoints a sparse scan at ledger $scanned", async ({ scanned, fullPage }) => {
+    serveEvents([], `${(scanned << 32n) | 0xffff_ffffn}-4294967295`);
+    const source = new StellarTtlPersistentEventSource(new RpcPool(["http://rpc.invalid"]), 10);
+
+    const page = await source.readPage(ttlBranch, { startLedger: 50n });
+
+    expect(page).toMatchObject({ checkpointLedger: scanned, fullPage });
+  });
 
   it("does not stall on a muxed contract topic of an event that names no actor", async () => {
     serveEvents([

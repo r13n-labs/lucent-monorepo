@@ -1,5 +1,6 @@
 import type { rpc } from "@stellar/stellar-sdk";
 
+import { eventCursorLedger } from "../../shared/stellar/event-cursor.js";
 import { eventTopicText } from "../../shared/stellar/event-topics.js";
 import { latestLedgerSequence } from "../../shared/stellar/ledger-sequence.js";
 import type { RpcPool } from "../../shared/stellar/rpc-pool.js";
@@ -121,13 +122,7 @@ function contractIds(branch: NormalizedBranch): string[] {
 // https://github.com/stellar/go-stellar-sdk/blob/main/protocols/rpc/cursor.go
 function requestedLedger(query: EventQuery): bigint | undefined {
   if ("startLedger" in query) return query.startLedger;
-  const parts = /^(\d{1,19})-(\d{1,10})$/.exec(query.cursor);
-  if (parts) {
-    const toid = BigInt(parts[1]!);
-    const eventIndex = BigInt(parts[2]!);
-    if (toid <= 0x7fff_ffff_ffff_ffffn && eventIndex <= 0xffff_ffffn) return toid >> 32n;
-  }
-  return query.checkpointLedger;
+  return eventCursorLedger(query.cursor) ?? query.checkpointLedger;
 }
 
 // Only the RPC's explicit range response can establish lost history. A
@@ -197,7 +192,7 @@ export class StellarEventSource implements EventSource {
           .map((event) => normalizeEvent(event, branch));
         // A sparse scan can return fewer events than requested and still stop
         // thousands of ledgers before the tip. Never checkpoint past the scan.
-        const cursorLedger = requestedLedger({ cursor: response.cursor });
+        const cursorLedger = eventCursorLedger(response.cursor);
         const fullPage =
           response.events.length >= this.pageSize ||
           (cursorLedger !== undefined && cursorLedger < BigInt(response.latestLedger));

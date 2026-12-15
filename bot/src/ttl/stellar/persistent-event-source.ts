@@ -2,6 +2,7 @@ import { Address } from "@stellar/stellar-sdk";
 import type { rpc } from "@stellar/stellar-sdk";
 
 import type { NormalizedBranch } from "../../shared/config/deployment-types.js";
+import { eventCursorLedger } from "../../shared/stellar/event-cursor.js";
 import { eventTopicText, isUnrepresentedTopic } from "../../shared/stellar/event-topics.js";
 import type { RpcPool } from "../../shared/stellar/rpc-pool.js";
 import type {
@@ -202,16 +203,24 @@ export class StellarTtlPersistentEventSource implements TtlPersistentEventSource
               `TTL event start ledger ${query.startLedger} predates retained ledger ${response.oldestLedger}`,
             );
           }
+          // Current Stellar RPC versions omit the legacy success flag. Treating that as a failure
+          // would hide every event, and the actors whose storage needs renewal with them.
           const normalized = response.events
-            .filter((event) => event.inSuccessfulContractCall)
+            .filter(
+              (event) => event.type === "contract" && event.inSuccessfulContractCall !== false,
+            )
             .map((event) => normalizeEvent(event, branch));
-          const fullPage = response.events.length >= this.pageSize;
+          // A sparse scan can stop before the tip with fewer events than requested.
+          const cursorLedger = eventCursorLedger(response.cursor);
+          const fullPage =
+            response.events.length >= this.pageSize ||
+            (cursorLedger !== undefined && cursorLedger < BigInt(response.latestLedger));
           return {
             events: normalized.map((item) => item.event),
             discoveries: normalized.flatMap((item) => (item.discovery ? [item.discovery] : [])),
             cursor: response.cursor,
             checkpointLedger: fullPage
-              ? BigInt(response.events.at(-1)?.ledger ?? response.oldestLedger)
+              ? (cursorLedger ?? BigInt(response.events.at(-1)?.ledger ?? response.oldestLedger))
               : BigInt(response.latestLedger),
             latestLedger: BigInt(response.latestLedger),
             oldestLedger: BigInt(response.oldestLedger),
