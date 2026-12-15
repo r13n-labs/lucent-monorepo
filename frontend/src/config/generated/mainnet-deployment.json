@@ -3,7 +3,7 @@
   "network": {
     "name": "mainnet",
     "passphrase": "Public Global Stellar Network ; September 2015",
-    "rpc_url": "https://mainnet.sorobanrpc.com",
+    "rpc_url": "https://soroban-rpc.mainnet.stellar.gateway.fm",
     "horizon_url": "https://horizon.stellar.org",
     "friendbot_url": null
   },
@@ -66,5 +66,5 @@
     "url": "https://aws1.r13n.dev/lucent-subgraph-mainnet",
     "fingerprint": "e4bb1e462751cbfe9ef4788e88874c04671bb3a5accfe855f9cada5ac17b7373"
   },
-  "fingerprint": "41df8e6b891bd1141b01931742ad0569bc83bb20be5e427d1fce7c58ba086792"
+  "fingerprint": "85a946be7065e62dac138a3add6bd7d5b352471bd6f7d820d34d6b953981a4ed"
 }

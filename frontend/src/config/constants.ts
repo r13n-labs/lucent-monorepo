@@ -19,7 +19,7 @@ export const MAINNET_SYNC_COMMAND = "npm run config:mainnet";
 export const MAINNET_NETWORK = {
   name: "mainnet",
   passphrase: "Public Global Stellar Network ; September 2015",
-  rpc_url: "https://mainnet.sorobanrpc.com",
+  rpc_url: "https://soroban-rpc.mainnet.stellar.gateway.fm",
   horizon_url: "https://horizon.stellar.org",
   friendbot_url: null,
 } as const;
