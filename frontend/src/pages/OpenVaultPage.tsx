@@ -11,30 +11,26 @@ import { RateField } from "@/components/protocol/RateField.tsx";
 import { RiskPreview } from "@/components/protocol/RiskPreview.tsx";
 import { TransactionPreview } from "@/components/protocol/TransactionPreview.tsx";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { parseToken, percentFromInput } from "@/domain/format.ts";
+import { borrowFee, maxBorrow } from "@/domain/borrow-limits.ts";
+import { formatToken, parseToken, percentFromInput } from "@/domain/format.ts";
 import { isActionAvailable } from "@/domain/lifecycle.ts";
 import {
   annualInterestCost,
   collateralRatio,
   liquidationPrice,
-  maxBorrowableIncrease,
   usdValue,
 } from "@/domain/math.ts";
 import { resolveMaximumUpfrontFee } from "@/domain/upfront-fee.ts";
 import { useTxFlow } from "@/hooks/useTxFlow.ts";
 import { useProtocol } from "@/state/protocol.tsx";
 
-function minBigint(a: bigint, b: bigint): bigint {
-  return a < b ? a : b;
-}
-
 export function OpenVaultPage() {
   const { config, address, connect, connectAgent, agentAvailable, branch, wallet, refresh } =
     useProtocol();
   const navigate = useNavigate();
-  const flow = useTxFlow(refresh);
   const [collateral, setCollateral] = useState("1500");
-  const [borrowed, setBorrowed] = useState("100");
+  const [borrowInput, setBorrowed] = useState<string | null>(null);
+  const borrowed = borrowInput ?? (branch ? formatToken(branch.minDebt) : "");
   const [rate, setRate] = useState("5");
   const [maxFee, setMaxFee] = useState("");
 
@@ -43,34 +39,21 @@ export function OpenVaultPage() {
       const coll = parseToken(collateral);
       const debt = parseToken(borrowed);
       const annualRate = percentFromInput(rate);
-      // Blank fee cap accepts the protocol-quoted fee; risk preview uses 0 until set.
       const feeCap = resolveMaximumUpfrontFee(maxFee);
-      const feeForRisk = maxFee.trim() === "" ? 0n : feeCap;
+      if (coll < 0n || debt < 0n || annualRate < 0n || feeCap < 0n) {
+        throw new Error("Amounts and rates cannot be negative.");
+      }
+      const feeForRisk = branch?.borrowTerms ? borrowFee(branch.borrowTerms, debt, annualRate) : 0n;
       return { coll, debt, annualRate, feeCap, feeForRisk };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
-  }, [borrowed, collateral, maxFee, rate]);
+  }, [borrowed, branch, collateral, maxFee, rate]);
 
   const maxCollateral = wallet?.spendableXlm ?? null;
-  const maxBorrow = useMemo(() => {
-    if (!branch || "error" in parsed) {
-      return null;
-    }
-    const byCr = maxBorrowableIncrease(parsed.coll, 0n, branch.price, branch.mcr);
-    const byCap =
-      branch.debtCap > branch.totalDebt ? branch.debtCap - branch.totalDebt : 0n;
-    const room = minBigint(byCr, byCap);
-    return room > parsed.feeForRisk ? room - parsed.feeForRisk : 0n;
-  }, [branch, parsed]);
-
-  if (!config) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Local environment is not configured</AlertTitle>
-      </Alert>
-    );
-  }
+  const borrowLimit = branch && !("error" in parsed)
+    ? maxBorrow(branch, parsed.coll, parsed.annualRate, parsed.feeCap)
+    : null;
 
   const ctx = {
     lifecycle: branch?.lifecycle ?? "active",
@@ -80,6 +63,15 @@ export function OpenVaultPage() {
     spFunded: true,
   };
   const canOpen = isActionAvailable("open_vault", ctx);
+  const flow = useTxFlow(refresh, ["open", collateral, borrowed, rate, maxFee, canOpen]);
+
+  if (!config) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>Local environment is not configured</AlertTitle>
+      </Alert>
+    );
+  }
 
   return (
     <>
@@ -138,15 +130,19 @@ export function OpenVaultPage() {
         onConfirm={() => {
           void (async () => {
             const submitted = await flow.confirm();
-            const id = parseTroveId(submitted?.result) ?? parseTroveId(flow.peekSimulation());
+            if (!submitted) return;
+            // Concurrent opens can consume a predicted ID before our transaction lands.
+            const id = parseTroveId(submitted.result);
             if (address && id !== null) {
               rememberVault(config.network.name, address, id);
               navigate(`/vaults/xlm/${id}`);
+            } else {
+              navigate("/vaults/xlm");
             }
           })();
         }}
         onReset={flow.reset}
-        disableSubmit={!address || !canOpen || Boolean(wallet && !wallet.trustlineEnabled)}
+        disableSubmit={!address || !canOpen || "error" in parsed || Boolean(wallet && !wallet.trustlineEnabled)}
       >
         <AssetAmountField
           id="open-coll"
@@ -162,7 +158,8 @@ export function OpenVaultPage() {
           asset="starUSD"
           value={borrowed}
           onChange={setBorrowed}
-          max={maxBorrow}
+          max={borrowLimit}
+          description={branch ? `Minimum total debt is ${formatToken(branch.minDebt)} starUSD including the upfront fee.` : undefined}
         />
         <RateField
           id="open-rate"

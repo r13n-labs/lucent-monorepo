@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { rememberVault } from "@/adapters/known-vaults.ts";
@@ -19,7 +19,7 @@ import {
   type ProtocolAction,
   type VaultManageMode,
 } from "@/domain/lifecycle.ts";
-import { maxBorrowableIncrease, maxWithdrawableCollateral } from "@/domain/math.ts";
+import { maxBorrow, maxWithdrawal } from "@/domain/borrow-limits.ts";
 import { resolveMaximumUpfrontFee } from "@/domain/upfront-fee.ts";
 import { useTxFlow } from "@/hooks/useTxFlow.ts";
 import { useProtocol } from "@/state/protocol.tsx";
@@ -50,8 +50,7 @@ export function VaultActionPanel({
 }) {
   const { config, address, refresh, wallet, branch } = useProtocol();
   const navigate = useNavigate();
-  const flow = useTxFlow(refresh);
-  const allowedModes = vaultManageModes(vault.status);
+  const allowedModes = vaultManageModes(vault.status, vault.batchManager !== null);
   const [mode, setMode] = useState<Mode>(allowedModes[0] ?? "deposit");
   const [amount, setAmount] = useState("");
   const [rate, setRate] = useState("5");
@@ -59,59 +58,35 @@ export function VaultActionPanel({
   // Full precision plus 0.01 starUSD for interest accrued before inclusion;
   // the contract refunds any unused amount.
   const closeNeeded = vault.entireDebt + 100_000n;
-  const [closeMax, setCloseMax] = useState(formatToken(closeNeeded));
-
-  useEffect(() => {
-    setCloseMax(formatToken(closeNeeded));
-  }, [closeNeeded]);
+  const [customCloseMax, setCloseMax] = useState<string | null>(null);
+  const closeMax = customCloseMax ?? formatToken(closeNeeded);
 
   const currentMode = allowedModes.includes(mode) ? mode : (allowedModes[0] ?? "deposit");
-  const reason = actionUnavailableReason(modeAction[currentMode], ctx);
+  const canClose = isActionAvailable("close_vault", ctx);
   const owner = Boolean(address && vault.owner === address);
 
-  const maxAmount = useMemo(() => {
+  function maximumAmount() {
     switch (currentMode) {
       case "deposit":
         return wallet?.spendableXlm ?? null;
       case "withdraw":
-        if (!branch) {
-          return null;
-        }
-        return maxWithdrawableCollateral(
-          vault.entireCollateral,
-          vault.entireDebt,
-          branch.price,
-          branch.mcr,
-        );
+        return branch ? maxWithdrawal(branch, vault.entireCollateral, vault) : null;
       case "borrow": {
-        if (!branch) {
-          return null;
-        }
-        const byCr = maxBorrowableIncrease(
-          vault.entireCollateral,
-          vault.entireDebt,
-          branch.price,
-          branch.mcr,
-        );
-        const byCap =
-          branch.debtCap > branch.totalDebt ? branch.debtCap - branch.totalDebt : 0n;
-        const room = minBigint(byCr, byCap);
-        // Only reserve headroom when the user set an explicit fee cap.
-        let feeHeadroom = 0n;
+        if (!branch) return null;
         try {
-          feeHeadroom = maxFee.trim() === "" ? 0n : parseToken(maxFee);
+          return maxBorrow(
+            branch, vault.entireCollateral, vault.annualInterestRate, resolveMaximumUpfrontFee(maxFee), vault,
+          );
         } catch {
-          feeHeadroom = 0n;
+          return null; // The editable fee cap is temporarily incomplete.
         }
-        return room > feeHeadroom ? room - feeHeadroom : 0n;
       }
       case "repay":
         if (!wallet) {
           return null;
         }
-        // Full repayment closes the vault when the wallet covers it; otherwise
-        // adjust_trove must leave the minimum debt.
-        if (wallet.starUsd >= closeNeeded) {
+        // Full repayment uses close_trove. A partial repayment must leave the minimum debt.
+        if (canClose && wallet.starUsd >= closeNeeded) {
           return vault.entireDebt;
         }
         return branch ? minBigint(wallet.starUsd, vault.entireDebt - minBigint(vault.entireDebt, branch.minDebt)) : null;
@@ -122,26 +97,39 @@ export function VaultActionPanel({
       default:
         return null;
     }
-  }, [branch, closeNeeded, currentMode, maxFee, vault.entireCollateral, vault.entireDebt, wallet]);
+  }
+  const maxAmount = maximumAmount();
 
-  const parsed = useMemo(() => {
+  function parseAction() {
     try {
       return {
-        amount: amount.trim() === "" ? 0n : parseToken(amount),
-        rate: percentFromInput(rate),
-        maxFee: resolveMaximumUpfrontFee(maxFee),
-        closeMax: closeMax.trim() === "" ? 0n : parseToken(closeMax),
+        amount: currentMode === "rate" || currentMode === "close" || !amount.trim() ? 0n : parseToken(amount),
+        rate: currentMode === "rate" ? percentFromInput(rate) : 0n,
+        maxFee: currentMode === "rate" || currentMode === "borrow" ? resolveMaximumUpfrontFee(maxFee) : 0n,
+        closeMax: currentMode === "close" && closeMax.trim() ? parseToken(closeMax) : 0n,
       };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
-  }, [amount, closeMax, maxFee, rate]);
+  }
+  const parsed = parseAction();
 
   // adjust_trove cannot repay everything (minimum debt), so a full repayment
   // from the Repay tab closes the vault instead.
   const closes =
     currentMode === "close" ||
     (currentMode === "repay" && !("error" in parsed) && parsed.amount >= vault.entireDebt);
+
+  const action = closes ? "close_vault" : modeAction[currentMode];
+  const reason = actionUnavailableReason(action, ctx);
+  const partialBelowMinimum = currentMode === "repay" && !closes && !("error" in parsed)
+    && branch && vault.entireDebt - parsed.amount < branch.minDebt;
+  const blocked = !owner || Boolean(reason) || Boolean(partialBelowMinimum) || "error" in parsed;
+  const flow = useTxFlow(refresh, [
+    vault.id, vault.status, vault.owner, vault.batchManager, vault.annualInterestRate.toString(),
+    currentMode, action, amount, rate, maxFee,
+    currentMode === "close" ? closeMax : closes ? closeNeeded.toString() : null, blocked,
+  ]);
 
   if (!config || !address) {
     return (
@@ -173,7 +161,11 @@ export function VaultActionPanel({
           </AlertDescription>
         </Alert>
       ) : null}
-      <Tabs value={currentMode} onValueChange={(value) => setMode(value as Mode)}>
+      <Tabs value={currentMode} onValueChange={(value) => {
+        setMode(value as Mode);
+        setAmount("");
+        setCloseMax(null);
+      }}>
         <LayerCard>
           <LayerCard.Secondary>
             <TabsList aria-label="Vault actions">
@@ -213,11 +205,17 @@ export function VaultActionPanel({
                   <AlertDescription>{reason}</AlertDescription>
                 </Alert>
               ) : null}
+              {partialBelowMinimum ? (
+                <Alert>
+                  <AlertTitle>Repayment exceeds the available amount</AlertTitle>
+                  <AlertDescription>Leave at least {formatStarUsd(branch.minDebt)} starUSD of debt.</AlertDescription>
+                </Alert>
+              ) : null}
               <TransactionPreview
                 embedded
                 state={flow.state}
                 onSimulate={() => {
-                  if ("error" in parsed) {
+                  if (blocked || "error" in parsed) {
                     return;
                   }
                   void flow.simulate(async () => {
@@ -226,7 +224,7 @@ export function VaultActionPanel({
                       return simulateCloseVault(config, address, vault.id, cap);
                     }
                     return simulateAdjustVault(config, address, {
-                      troveId: vault.id,
+                      vault,
                       collateralDeposit: currentMode === "deposit" ? parsed.amount : 0n,
                       collateralWithdrawal: currentMode === "withdraw" ? parsed.amount : 0n,
                       debtIncrease: currentMode === "borrow" ? parsed.amount : 0n,
@@ -250,9 +248,7 @@ export function VaultActionPanel({
                   })();
                 }}
                 onReset={flow.reset}
-                disableSubmit={
-                  !owner || Boolean(reason) || !isActionAvailable(modeAction[currentMode], ctx)
-                }
+                disableSubmit={blocked}
                 destructive={closes}
                 confirmLabel={closes ? "Confirm close in wallet" : undefined}
               >
@@ -299,12 +295,14 @@ export function VaultActionPanel({
                     max={maxAmount}
                     description={
                       currentMode === "repay" && branch
-                        ? `Vaults keep at least ${formatStarUsd(branch.minDebt)} starUSD of debt. Entering the full debt (${formatToken(closeNeeded)}) closes the vault and returns your XLM.`
+                        ? canClose
+                          ? `Leave at least ${formatStarUsd(branch.minDebt)} starUSD of debt or repay in full to close the vault.`
+                          : `Leave at least ${formatStarUsd(branch.minDebt)} starUSD of debt. The final vault must stay open.`
                         : undefined
                     }
                   />
                 )}
-                {currentMode === "repay" && closes ? (
+                {currentMode === "repay" && closes && canClose ? (
                   <Alert>
                     <AlertTitle>This repays the full debt and closes the vault</AlertTitle>
                     <AlertDescription>

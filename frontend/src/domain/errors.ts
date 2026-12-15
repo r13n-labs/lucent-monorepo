@@ -1,6 +1,6 @@
 export const PROTOCOL_ERROR_GUIDANCE: Record<string, string> = {
   BelowMinimumDebt:
-    "Vaults must keep at least 100 starUSD of debt. To repay everything, use Close: it repays the full debt (including upfront fee and interest) and returns your XLM.",
+    "Keep at least the market’s minimum debt. To repay everything, use Close when available.",
   BelowMinimumCollateralRatio:
     "Add collateral, reduce debt, or choose a safer amount.",
   BelowCriticalCollateralRatio:

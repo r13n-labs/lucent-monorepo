@@ -2,6 +2,7 @@ import type { SanitizedDeployment } from "@/config/types.ts";
 
 import { assembleMethod } from "./clients.ts";
 import { fetchOpenVaultOrderingHint } from "./ordering-hint-rpc.ts";
+import type { LatestTroveView } from "./query.ts";
 
 export type AssembledMutation = {
   result: unknown;
@@ -43,7 +44,7 @@ export async function simulateAdjustVault(
   config: SanitizedDeployment,
   caller: string,
   params: {
-    troveId: number;
+    vault: Pick<LatestTroveView, "id" | "status" | "annualInterestRate" | "batchManager">;
     collateralDeposit: bigint;
     collateralWithdrawal: bigint;
     debtIncrease: bigint;
@@ -52,17 +53,25 @@ export async function simulateAdjustVault(
     maximumUpfrontFee: bigint;
   },
 ): Promise<AssembledMutation> {
+  const { vault } = params;
+  if (vault.batchManager && params.newAnnualRate !== undefined) {
+    throw new Error("This vault’s batch manager controls its interest rate.");
+  }
+  // Reactivation inserts the vault back into SortedTroves even on a debt-only borrow.
+  // Use its effective rate for ordering without requesting a rate change.
+  const orderingRate =
+    params.newAnnualRate ?? (vault.status === "Zombie" ? vault.annualInterestRate : undefined);
   const orderingHint =
-    params.newAnnualRate === undefined
+    orderingRate === undefined
       ? {}
-      : await fetchOpenVaultOrderingHint(config, params.newAnnualRate, {
-          excludeId: params.troveId,
-          insertId: params.troveId,
+      : await fetchOpenVaultOrderingHint(config, orderingRate, {
+          excludeId: vault.id,
+          insertId: vault.id,
         });
   return assembleMethod(config, config.contracts.borrower_operations, caller, "adjust_trove", {
     request: {
       caller,
-      trove_id: params.troveId,
+      trove_id: vault.id,
       adjustment: {
         collateral_deposit: params.collateralDeposit,
         collateral_withdrawal: params.collateralWithdrawal,

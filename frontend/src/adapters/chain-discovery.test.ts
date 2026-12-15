@@ -2,7 +2,7 @@ import { Address, Keypair, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { describe, expect, it, vi } from "vitest";
 import mainnet from "@/config/generated/mainnet-deployment.json";
 import type { SanitizedDeployment } from "@/config/types.ts";
-import { CHAIN_SCAN_MAX_VAULTS, discoverWalletVaultsOnChain } from "./chain-discovery.ts";
+import { CHAIN_SCAN_MAX_VAULTS, canClaimStashedCollateral, discoverWalletVaultsOnChain } from "./chain-discovery.ts";
 
 const config = mainnet as unknown as SanitizedDeployment;
 const owner = Keypair.random().publicKey(), other = Keypair.random().publicKey();
@@ -34,6 +34,24 @@ function server(next: number, owners: Record<number, string>) {
   });
   return { calls, reader: { getLedgerEntries } as never };
 }
+
+describe("standalone stashed collateral", () => {
+  it.each([[0n, true], [5n, false]] as const)("checks the original deposit %s", async (initial, allowed) => {
+    const fields = xdr.ScVal.scvMap([
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("initial_deposit"), val: nativeToScVal(initial, { type: "i128" }) }),
+      new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("stashed_collateral"), val: nativeToScVal(3n, { type: "i128" }) }),
+    ]);
+    const reader = { getLedgerEntries: vi.fn(async () => ({
+      entries: [entry(xdr.ScVal.scvSymbol("Deposit"), fields)],
+    })) };
+    expect(await canClaimStashedCollateral(config, owner, reader as never)).toBe(allowed);
+  });
+
+  it("does not infer eligibility from an unavailable snapshot", async () => {
+    const reader = { getLedgerEntries: vi.fn(async () => ({ entries: [] })) };
+    await expect(canClaimStashedCollateral(config, owner, reader as never)).rejects.toThrow(/snapshot/);
+  });
+});
 
 describe("discoverWalletVaultsOnChain", () => {
   it("returns only the wallet's open vaults, in batches of 100", async () => {

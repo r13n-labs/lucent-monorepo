@@ -44,7 +44,7 @@ export function TransactionPreview({
 
   const actionButtons = (
     <>
-      <Button type="button" variant="outline" onClick={onSimulate} disabled={pending}>
+      <Button type="button" variant="outline" onClick={onSimulate} disabled={pending || disableSubmit}>
         Simulate
       </Button>
       {destructive ? (

@@ -65,11 +65,11 @@ export function reduceTx(state: TxState, event: TxEvent): TxState {
     case "preview":
       return { phase: "preview", simulation: state.simulation };
     case "simulate":
-      return { phase: "simulating", simulation: state.simulation };
+      return { phase: "simulating" };
     case "simulation_ok":
       return { phase: "review", simulation: event.simulation };
     case "simulation_fail":
-      return { phase: "failed", error: event.error, simulation: state.simulation };
+      return { phase: "failed", error: event.error };
     case "confirm":
       return { phase: "confirm_in_wallet", simulation: state.simulation };
     case "wallet_signed":

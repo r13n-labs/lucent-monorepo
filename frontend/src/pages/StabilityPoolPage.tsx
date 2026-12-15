@@ -21,10 +21,13 @@ import { useProtocol } from "@/state/protocol.tsx";
 
 export function StabilityPoolPage() {
   const { config, address, branch, wallet, refresh } = useProtocol();
-  const flow = useTxFlow(refresh);
   const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const [amount, setAmount] = useState("100");
   const [claimGains, setClaimGains] = useState(true);
+  const flow = useTxFlow(refresh, ["pool", mode, amount, claimGains]);
+  const canClaim = wallet?.sp.canClaimStashed === true;
+  const claimFlow = useTxFlow(refresh, ["stashed", canClaim, wallet?.sp.stashedCollateral.toString()]);
+  const claiming = claimFlow.state.phase === "simulating" || claimFlow.state.phase === "confirm_in_wallet";
 
   const ctx = {
     lifecycle: branch?.lifecycle ?? "active",
@@ -86,7 +89,7 @@ export function StabilityPoolPage() {
                     }}
                     onConfirm={() => void flow.confirm()}
                     onReset={flow.reset}
-                    disableSubmit={!address}
+                    disableSubmit={!address || claiming}
                   >
                     <AssetAmountField
                       id="sp-amount"
@@ -125,16 +128,25 @@ export function StabilityPoolPage() {
           </Tabs>
         </div>
       </div>
-      {wallet && config && address ? (
+      {wallet && wallet.sp.stashedCollateral > 0n && !canClaim ? (
+        <p className="text-muted-foreground text-sm">
+          {wallet.sp.canClaimStashed === null
+            ? "Could not verify your stashed XLM. Refresh to check again."
+            : "To collect stashed XLM with an open deposit, select Withdraw, enter 0 and enable Claim gains."}
+        </p>
+      ) : null}
+      {wallet && config && address && canClaim ? (
         <ClaimCard
           title="Claim stashed XLM"
           asset="XLM"
           amount={wallet.sp.stashedCollateral}
-          description="Claim stashed XLM once the standalone claim is valid."
+          description="Collect the XLM saved from your previous deposit."
+          disabled={claiming || flow.state.phase === "simulating" || flow.state.phase === "confirm_in_wallet"}
           onClaim={() => {
-            void flow.simulate(() => simulateSpClaimCollateral(config, address)).then(() =>
-              flow.confirm(),
-            );
+            flow.reset();
+            void claimFlow.simulate(() => simulateSpClaimCollateral(config, address)).then((ready) => {
+              if (ready) void claimFlow.confirm();
+            });
           }}
         />
       ) : null}

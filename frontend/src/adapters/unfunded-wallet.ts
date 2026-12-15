@@ -19,6 +19,7 @@ export function emptyUnfundedWallet(address: string, knownVaultIds: number[]): W
       collateralGain: 0n,
       yieldGain: 0n,
       stashedCollateral: 0n,
+      canClaimStashed: false,
     },
     claimableSurplus: 0n,
   };

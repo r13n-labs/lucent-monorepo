@@ -103,7 +103,7 @@ export async function assembleMethod(
     | ((args?: Record<string, unknown>) => Promise<{
         result: unknown;
         simulation?: { error?: string };
-        signAndSend: () => Promise<{ hash?: string; result?: unknown; getTransactionResponse?: { txHash?: string } }>;
+        signAndSend: () => Promise<{ hash?: string; result?: unknown; getTransactionResponse?: { txHash?: string; status?: string } }>;
       }>)
     | undefined;
   if (typeof fn !== "function") {
@@ -119,10 +119,13 @@ export async function assembleMethod(
     result: assembled.result,
     signAndSend: async () => {
       const sent = await assembled.signAndSend();
-      const hash =
-        sent.hash ??
-        (sent as { getTransactionResponse?: { txHash?: string } }).getTransactionResponse?.txHash;
-      return { hash, result: sent.result };
+      const response = sent.getTransactionResponse;
+      if (response && response.status !== "SUCCESS") {
+        throw new Error("The network did not confirm this transaction.");
+      }
+      const result = sent.result;
+      if (result instanceof Err) throw new Error("The contract rejected this transaction.");
+      return { hash: sent.hash ?? response?.txHash, result };
     },
   };
 }

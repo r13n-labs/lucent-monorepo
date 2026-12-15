@@ -19,6 +19,8 @@ const config = {
     debt_cap: "10000000000",
     minimum_stability_pool_balance: "100",
     minimum_debt: "1000",
+    batch_collateral_ratio_buffer: "5000000000000",
+    upfront_interest_period: "604800",
   },
 } as SanitizedDeployment;
 
@@ -40,6 +42,9 @@ it.each(["live", "shutdown", "new-failure", "debt-free"])(
       "BRANCH:shutdown_price": 99n * RATE_SCALE,
       "BRANCH:redemption_price": 102n * RATE_SCALE,
       "ACTIVE:accounted_collateral": 20n,
+      "ACTIVE:aggregate_debt_state": { value: {
+        recorded_debt: 400n, weighted_debt_sum: 1200n, weighted_batch_fee_sum: 5n, total_debt_taken: 390n,
+      } },
       "DEFAULT:accounted_collateral": 10n,
       "TROVES:active_count": 2n,
       "STABILITY:total_deposits": 100n,
@@ -55,6 +60,7 @@ it.each(["live", "shutdown", "new-failure", "debt-free"])(
       price: (shutdown ? 99n : 100n) * RATE_SCALE,
       redemptionPrice: (shutdown ? 99n : failed ? 100n : 102n) * RATE_SCALE,
       totalDebt: debt,
+      borrowTerms: { recordedDebt: 400n, weightedDebt: 1200n, weightedBatchFee: 5n, principal: 390n, feePeriod: 604800n },
       redeemable: !shutdown && !failed,
       tcr: debt === 0n ? (1n << 127n) - 1n : 30n * (shutdown ? 99n : 100n) * RATE_SCALE / debt,
       lifecycle: shutdown ? "shutdown" : "active",

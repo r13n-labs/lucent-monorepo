@@ -1,3 +1,4 @@
+import type { BorrowTerms } from "@/domain/borrow-limits.ts";
 import { parseI128 } from "@/domain/format.ts";
 import { branchLifecycle, type BranchLifecycle } from "@/domain/lifecycle.ts";
 import {
@@ -10,9 +11,9 @@ import type { SanitizedDeployment } from "@/config/types.ts";
 
 import { viewMethod } from "./clients.ts";
 import { loadKnownVaults } from "./known-vaults.ts";
-import { discoverWalletVaultsOnChain } from "./chain-discovery.ts";
+import { canClaimStashedCollateral, discoverWalletVaultsOnChain } from "./chain-discovery.ts";
 import { discoverWalletVaults } from "./indexer.ts";
-import { effectiveTroveRate } from "./trove-rate.ts";
+import { troveRateContext } from "./trove-rate.ts";
 import { unwrapHostValue } from "./ordering-hint.ts";
 import { nativeXlmFromHorizonBalances, starUsdFromHorizonBalances } from "./horizon.ts";
 import { recoverWalletFromHorizonError } from "./unfunded-wallet.ts";
@@ -32,6 +33,8 @@ export type LatestTroveView = {
   entireCollateral: bigint;
   entireDebt: bigint;
   annualInterestRate: bigint;
+  annualManagementFee: bigint;
+  accruedForRate: bigint;
   owner: string | null;
   accruedInterest: bigint;
   accruedBatchFee: bigint;
@@ -47,6 +50,7 @@ export type DepositorView = {
   collateralGain: bigint;
   yieldGain: bigint;
   stashedCollateral: bigint;
+  canClaimStashed: boolean | null;
 };
 
 export type BranchSnapshot = {
@@ -63,6 +67,8 @@ export type BranchSnapshot = {
   mcr: bigint;
   ccr: bigint;
   debtCap: bigint;
+  batchBuffer: bigint;
+  borrowTerms: BorrowTerms | null;
   debtCapUsage: bigint;
   activeVaults: bigint;
   spDeposits: bigint;
@@ -133,6 +139,7 @@ export async function fetchBranchSnapshot(
     shutdownTime,
     quote,
     activeColl,
+    borrowTerms,
     defaultColl,
     activeCount,
     spDeposits,
@@ -142,6 +149,17 @@ export async function fetchBranchSnapshot(
     viewMethod<unknown>(config, bm, "shutdown_time").then((v) => parseI128(v)),
     viewMethod<unknown>(config, bm, "redemption_state").then((v) => asRecord(unwrapHostValue(v))),
     viewMethod<unknown>(config, ap, "accounted_collateral").then((v) => parseI128(v)),
+    // A quote failure should hide Max, not break the entire market or wallet.
+    viewMethod<unknown>(config, ap, "aggregate_debt_state").then((value): BorrowTerms => {
+      const state = asRecord(unwrapHostValue(value));
+      return {
+        recordedDebt: parseI128(state.recorded_debt),
+        weightedDebt: parseI128(state.weighted_debt_sum),
+        weightedBatchFee: parseI128(state.weighted_batch_fee_sum),
+        principal: parseI128(state.total_debt_taken),
+        feePeriod: riskParam(config, "upfront_interest_period"),
+      };
+    }).catch(() => null),
     viewMethod<unknown>(config, dp, "accounted_collateral").then((v) => parseI128(v)),
     viewMethod<unknown>(config, tm, "active_count").then((v) => parseI128(v)),
     viewMethod<unknown>(config, sp, "total_deposits").then((v) => parseI128(v)),
@@ -181,7 +199,9 @@ export async function fetchBranchSnapshot(
     mcr,
     ccr,
     debtCap,
-    debtCapUsage: debtCapUsage(totalDebt, debtCap),
+    batchBuffer: riskParam(config, "batch_collateral_ratio_buffer"),
+    borrowTerms,
+    debtCapUsage: debtCapUsage(borrowTerms?.principal ?? totalDebt, debtCap),
     activeVaults: activeCount,
     spDeposits,
     spCollateral,
@@ -218,7 +238,7 @@ export async function fetchLatestTrove(
     status: tagOf(trove.status, "NonExistent"),
     entireCollateral: parseI128(raw.entire_collateral ?? trove.collateral ?? 0),
     entireDebt: parseI128(raw.entire_debt ?? trove.debt ?? 0),
-    annualInterestRate: await effectiveTroveRate(config, trove),
+    ...await troveRateContext(config, trove, parseI128(raw.accrued_interest ?? 0)),
     owner,
     accruedInterest: parseI128(raw.accrued_interest ?? 0),
     accruedBatchFee: parseI128(raw.accrued_batch_management_fee ?? 0),
@@ -226,7 +246,7 @@ export async function fetchLatestTrove(
     redistributedDebt: parseI128(raw.redistributed_debt_gain ?? 0),
     lastUpdate: parseI128(trove.updated_at ?? 0),
     lastRateChange: parseI128(trove.last_rate_change_at ?? 0),
-    batchManager: optionalAddress(trove.batch_manager),
+    batchManager: optionalAddress(unwrapHostValue(trove.batch_manager)),
   };
 }
 
@@ -296,7 +316,12 @@ export async function fetchWalletSnapshot(
   if (failedReads) discovery = { ...discovery, warning: `${failedReads} vault reads failed; displayed totals are incomplete.` };
 
   const owned = knownVaults.filter((vault) => vault.owner === address);
-  const sp = asRecord(spRaw);
+  const sp = asRecord(unwrapHostValue(spRaw));
+  const compoundedDeposit = parseI128(sp.compounded_deposit ?? 0);
+  const stashedCollateral = parseI128(sp.stashed_collateral ?? 0);
+  const canClaimStashed = stashedCollateral > 0n && compoundedDeposit === 0n
+    ? await canClaimStashedCollateral(config, address).catch(() => null)
+    : false;
   const sacXlm = parseI128(xlm);
   const horizonXlm = nativeXlmFromHorizonBalances(horizon.balances);
   const totalXlm = sacXlm > horizonXlm ? sacXlm : horizonXlm;
@@ -321,10 +346,11 @@ export async function fetchWalletSnapshot(
     userCollateral: owned.reduce((sum, vault) => sum + vault.entireCollateral, 0n),
     userDebt: owned.reduce((sum, vault) => sum + vault.entireDebt, 0n),
     sp: {
-      compoundedDeposit: parseI128(sp.compounded_deposit ?? 0),
+      compoundedDeposit,
       collateralGain: parseI128(sp.collateral_gain ?? 0),
       yieldGain: parseI128(sp.yield_gain ?? 0),
-      stashedCollateral: parseI128(sp.stashed_collateral ?? 0),
+      stashedCollateral,
+      canClaimStashed,
     },
     claimableSurplus: parseI128(surplus),
   };

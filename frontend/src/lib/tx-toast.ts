@@ -15,6 +15,10 @@ export function toastSimulating(): string {
   });
 }
 
+export function dismissSimulation(id: string): void {
+  toastManager.close(id);
+}
+
 export function toastSimulationReady(id?: string): void {
   const payload = {
     type: "success",

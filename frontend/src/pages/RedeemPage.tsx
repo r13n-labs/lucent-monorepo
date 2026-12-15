@@ -16,7 +16,6 @@ import { useProtocol } from "@/state/protocol.tsx";
 
 export function RedeemPage() {
   const { config, address, branch, wallet, refresh } = useProtocol();
-  const flow = useTxFlow(refresh);
   const [amount, setAmount] = useState("20");
   const [fee, setFee] = useState("100");
 
@@ -28,6 +27,7 @@ export function RedeemPage() {
     spFunded: true,
   };
   const canRedeem = isActionAvailable("normal_redemption", ctx);
+  const flow = useTxFlow(refresh, ["redeem", amount, fee, canRedeem]);
 
   const parsed = useMemo(() => {
     try {
@@ -79,7 +79,7 @@ export function RedeemPage() {
         }}
         onConfirm={() => void flow.confirm()}
         onReset={flow.reset}
-        disableSubmit={!address || !canRedeem}
+        disableSubmit={!address || !canRedeem || "error" in parsed}
       >
         <p className="text-sm">
           Lucent processes a bounded amount per transaction. The actual redemption may be

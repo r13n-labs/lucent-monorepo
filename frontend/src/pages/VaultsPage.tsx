@@ -29,7 +29,7 @@ export function VaultsPage() {
     walletError,
     refresh,
   } = useProtocol();
-  const surplusFlow = useTxFlow(refresh);
+  const surplusFlow = useTxFlow(refresh, ["surplus", wallet?.claimableSurplus.toString()]);
 
   return (
     <>
@@ -170,7 +170,7 @@ export function VaultsPage() {
                     onClaim={() => {
                       void surplusFlow.simulate(() =>
                         simulateClaimSurplus(config, address),
-                      ).then(() => surplusFlow.confirm());
+                      ).then((ready) => { if (ready) void surplusFlow.confirm(); });
                     }}
                   />
                 ) : null}

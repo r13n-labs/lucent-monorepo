@@ -111,12 +111,13 @@ export function actionUnavailableReason(action: ProtocolAction, ctx: ActionConte
   return "This action is not available in the current branch state.";
 }
 
-export function vaultManageModes(status: string): VaultManageMode[] {
+export function vaultManageModes(status: string, batchManaged = false): VaultManageMode[] {
   if (status === "Zombie") {
     return ["borrow", "close"];
   }
   if (status === "Active") {
-    return ["deposit", "withdraw", "borrow", "repay", "rate", "close"];
+    const modes: VaultManageMode[] = ["deposit", "withdraw", "borrow", "repay", "rate", "close"];
+    return batchManaged ? modes.filter((mode) => mode !== "rate") : modes;
   }
   return [];
 }

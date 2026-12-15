@@ -26,6 +26,27 @@ function contractKey(contract: string, key: xdr.ScVal): xdr.LedgerKey {
   }));
 }
 
+// A depleted deposit can round to zero while the snapshot still exists.
+// claim_collateral checks initial_deposit, which depositor() does not expose.
+export async function canClaimStashedCollateral(
+  config: SanitizedDeployment,
+  depositor: string,
+  server: LedgerEntriesReader = new rpc.Server(browserRpcUrl(config), { allowHttp: config.flags.local_network }),
+): Promise<boolean> {
+  const key = xdr.ScVal.scvVec([
+    xdr.ScVal.scvSymbol("Deposit"),
+    Address.fromString(depositor).toScVal(),
+  ]);
+  const { entries } = await server.getLedgerEntries(contractKey(config.contracts.stability_pool, key));
+  const entry = entries[0]?.val;
+  if (entry?.type !== "contractData") throw new Error("Stability Pool snapshot unavailable");
+  const snapshot = scValToNative(entry.contractData.val) as {
+    initial_deposit: bigint;
+    stashed_collateral: bigint;
+  };
+  return snapshot.initial_deposit === 0n && snapshot.stashed_collateral > 0n;
+}
+
 function ownerKey(troveNft: string, troveId: number): xdr.LedgerKey {
   return contractKey(troveNft, xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Owner"), xdr.ScVal.scvU32(troveId)]));
 }

@@ -57,6 +57,17 @@ describe("assembleMethod", () => {
       "close_trove reverted with Error(Contract, #7)");
   });
 
+  it("does not treat a failed network receipt with a hash as a successful open", async () => {
+    from.mockResolvedValueOnce({
+      open_trove: async () => ({
+        result: new Ok({ id: 8 }),
+        signAndSend: async () => ({ getTransactionResponse: { status: "FAILED", txHash: "failed" } }),
+      }),
+    });
+    const tx = await assembleMethod(config, "OPEN", "OWNER", "open_trove", {});
+    await expect(tx.signAndSend()).rejects.toThrow(/did not confirm/);
+  });
+
   it("returns an accepted simulation", async () => {
     const ok = new Ok(1n);
     from.mockResolvedValueOnce({ open_trove: async () => ({ result: ok, signAndSend: vi.fn() }) });
