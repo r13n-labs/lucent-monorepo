@@ -93,8 +93,9 @@ export async function handleSpDepositChanged(event: SorobanEvent): Promise<void>
     pool.depositorCount = Math.max(0, pool.depositorCount - 1);
   }
 
+  // A stored unknown total loads as null rather than undefined.
   if (!hasBaseline) pool.totalDeposits = undefined;
-  else if (pool.totalDeposits !== undefined) {
+  else if (pool.totalDeposits != null) {
     pool.totalDeposits += deposit - previousDeposit;
     if (pool.totalDeposits < 0n) throw new Error("SP deposit accounting became negative; baseline/history incomplete");
   }

@@ -22,7 +22,7 @@ export async function handleEnsureBootstrap(block: StellarBlock): Promise<void> 
       // (see ensureStabilityPool). fullReplay implies one for the primary
       // branch, but skip just this rollup rather than assert, so a partial
       // branch cannot throw and take reconcile/bootstrap down with it.
-      if (p.totalDeposits !== undefined) await BranchHourStat.create({ id, branchId: b.id, hourStart: BigInt((hour - 1) * 3600), timestamp: new Date((hour - 1) * 3_600_000),
+      if (p.totalDeposits != null) await BranchHourStat.create({ id, branchId: b.id, hourStart: BigInt((hour - 1) * 3600), timestamp: new Date((hour - 1) * 3_600_000),
         totalCollateral: b.totalCollateral, totalDebt: b.totalDebt, activeTroveCount: b.activeTroveCount,
         averageInterestRate: b.recordedDebt > 0n ? b.weightedDebtSum / b.recordedDebt : 0n,
         stabilityPoolDeposits: p.totalDeposits, price: b.lastPrice, baseRate: b.baseRate, ledger: block.sequence - 1 }).save();

@@ -72,7 +72,7 @@ export async function handleTroveUpdated(event: SorobanEvent): Promise<void> {
 
   // This handler owns the entire old/new unbatched bracket transition,
   // including joins/leaves. The membership event must not apply it again.
-  if (previous && wasOpen && !previous.batchManager && previous.debt !== undefined && previous.annualInterestRate !== undefined) {
+  if (previous && wasOpen && !previous.batchManager && previous.debt != null && previous.annualInterestRate != null) {
     await adjustRateBracket(branch, previous.annualInterestRate, -previous.debt, -1);
   }
   if (nowOpen && !batchManager) {

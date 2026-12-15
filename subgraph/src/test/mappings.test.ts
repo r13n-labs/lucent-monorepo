@@ -18,6 +18,15 @@ describe("accounting regressions", () => {
     await handleSpDepositChanged(event("stability_pool", ["stability_pool", "deposit", OWNER], { deposit: 0n }));
     expect(table("StabilityPool").get("0").totalDeposits).toBe(0n);
   });
+  it("keeps an unknown pool total when a returning depositor reloads it from storage", async () => {
+    await handleSpDepositChanged(event("stability_pool", ["stability_pool", "deposit", OWNER], { deposit: 100n * UNIT }));
+    await handleSpDepositChanged(event("stability_pool", ["stability_pool", "deposit", OWNER], { deposit: 0n }));
+    // Postgres returns NULL, not undefined, for a partial-history total.
+    table("StabilityPool").get("0").totalDeposits = null;
+    await handleSpDepositChanged(event("stability_pool", ["stability_pool", "deposit", OWNER], { deposit: 500n * UNIT }));
+    expect(table("StabilityPool").get("0").totalDeposits ?? null).toBeNull();
+    expect(table("StabilityPool").get("0").depositorCount).toBe(1);
+  });
   it("applies a repeated event only once", async () => {
     const e = event("stability_pool", ["stability_pool", "offset"], {
       debt: UNIT, total_deposits: UNIT, product: 50_000_000_000_000n, scale: 0n, collateral: UNIT,
