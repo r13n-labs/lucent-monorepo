@@ -61,6 +61,36 @@ than reusing old evidence. The scope also includes source endpoints, the indexer
 watched-account list, bot targets, and start ledger. Changing those settings requires
 a separate `MONITOR_DATA_PATH`; preserve the previous database and its delivery records.
 
+## Enable failed-transaction coverage for mainnet keepers
+
+The optional [mainnet keeper overlay](../deploy/docker-compose.monitoring.mainnet-keepers.yml)
+sets mainnet Horizon, the three public keeper accounts and a separate SQLite file on the
+existing monitor volume. Verify each fee payer against the running service before use.
+The overlay replaces the watch list. Preserve any additional watched accounts and choose
+a new database filename if the scope changes. Keep the old file, WAL and outbox intact.
+
+From `bot/`, keep the production Compose project name, deployment mount and monitor
+environment file. Use the same two Compose files on subsequent deployments. Check
+that the new filename is unused on first rollout. With an empty `MONITOR_EVENT_START_LEDGER`,
+coverage starts at the first successful poll. For retained history, choose a start ledger
+before initializing the new file and review the resulting notification backlog.
+
+```sh
+docker compose -f deploy/docker-compose.monitoring.yml \
+  -f deploy/docker-compose.monitoring.mainnet-keepers.yml config --quiet
+docker compose -f deploy/docker-compose.monitoring.yml \
+  -f deploy/docker-compose.monitoring.mainnet-keepers.yml run --rm --no-deps \
+  --entrypoint node operations-monitor dist/entrypoints/monitoring-main.js --check
+```
+
+The check uses the current monitor image and sends no notifications. It exits
+with code 2 if any check is unhealthy, including a low Stability Pool balance. Review the
+`transactions` and three `horizon:` checks, the other source checks and the delivery
+settings before recreating only `operations-monitor` with the overlay. After two polls,
+confirm all three accounts have progressed from baseline to scanned and the public
+status shows coverage. A separate historical replay on an isolated database can
+verify failure detection without deliberately sending a failing transaction.
+
 ## Evidence and thresholds
 
 | Category | Source and meaning |

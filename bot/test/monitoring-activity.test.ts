@@ -264,6 +264,28 @@ describe("internal monitoring activity collectors", () => {
     expect(ordering.checkpoints).toEqual({});
   });
 
+  it.each([
+    { horizon: true, accounts: 0, missing: "watched accounts" },
+    { horizon: false, accounts: 1, missing: "a Horizon endpoint" },
+    { horizon: false, accounts: 0, missing: "a Horizon endpoint and watched accounts" },
+  ])(
+    "reports only missing transaction inputs ($missing)",
+    async ({ horizon, accounts, missing }) => {
+      const input = config({ graphqlUrl: null, watchedAccounts: accounts ? ["G_WATCH"] : [] });
+      if (!horizon) input.deployment.horizonUrl = null;
+      const result = await collectActivity(input, {}, 102, now, async () => {
+        throw new Error("unconfigured watcher must not make network requests");
+      });
+      expect(result.checks.find((item) => item.key === "transactions")).toMatchObject({
+        status: "unknown",
+        evidence: "unconfigured",
+        summary: `Failed-transaction coverage needs ${missing}`,
+        details: { horizonConfigured: horizon, watchedAccountCount: accounts },
+      });
+      expect(result.events).toEqual([]);
+    },
+  );
+
   it("collects confirmed failures from watched accounts with include_failed and durable paging tokens", async () => {
     const requests: URL[] = [];
     const fetcher: typeof fetch = async (input) => {

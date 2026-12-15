@@ -464,14 +464,18 @@ async function collectTransactions(
   const result: Collection = { checks: [], events: [], checkpoints: {} };
   const base = config.deployment.horizonUrl;
   if (!base || config.watchedAccounts.length === 0) {
+    const missing = [];
+    if (!base) missing.push("a Horizon endpoint");
+    if (!config.watchedAccounts.length) missing.push("watched accounts");
     result.checks.push(
       check(
         "transactions",
         "transactions",
         "unknown",
-        "Failed-transaction coverage needs Horizon and explicitly watched accounts",
+        `Failed-transaction coverage needs ${missing.join(" and ")}`,
         now,
         "unconfigured",
+        { horizonConfigured: Boolean(base), watchedAccountCount: config.watchedAccounts.length },
       ),
     );
     return result;

@@ -1,0 +1,10 @@
+# Opt in alongside docker-compose.monitoring.yml on the mainnet monitor only.
+# Preserve the old database. These are public fee-payer accounts in the order
+# liquidation, redemption, TTL. Check them against the running services.
+services:
+  operations-monitor:
+    environment:
+      LUCENT_ENV: mainnet
+      LUCENT_HORIZON_URL: https://horizon.stellar.org
+      MONITOR_WATCHED_ACCOUNTS: "GCOWL3SM7OMF3R4EEV2REO7FWWJSENXTLP65W4NM4HEJWGGM6ICRV2HK,GBS2LMDLD2WCTI6SFTRTT4CO2DETMED6F5I55XWJY6AONBCZAHIXBL2O,GDQM4BNO5EIDZVWPPOSH27VV4ZKKYVQKFWLL2BM63C3HMIAXYVUHJX3D"
+      MONITOR_DATA_PATH: /data/internal-monitoring-mainnet-keepers-v1.sqlite
