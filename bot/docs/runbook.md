@@ -137,6 +137,16 @@ and database.
 
 ## Recovery and incident handling
 
+- **Stale progress after redemption:** compare `/health/ready`, `/v1/branches` and
+  `/v1/execution` on the private keeper endpoint. TroveManager's `active_count`
+  includes both Active and Zombie Troves. Only Active Troves belong in SortedTroves.
+  Preserve the keeper database and cursor. Check for unresolved attempts, stop the
+  sole writer, and back up the database with its WAL before replacing the worker.
+  Verify the updated build with execution off first. Check the sorted IDs, zombie
+  pointer, total open count and advancing event and policy ledgers. If any open
+  position is unaccounted for, recover its history before enabling execution.
+  Confirm readiness and a new full reconciliation before resuming the approved
+  execution configuration. Never run two workers with the same signer.
 - **Read RPC outage:** keep the process running. Readiness becomes false and the worker retries with
   bounded restart backoff. Restore at least one approved read endpoint.
 - **Signed:** preserve the database. An execution-enabled restart may submit that exact persisted

@@ -190,12 +190,19 @@ export class StellarEventSource implements EventSource {
             `event start ledger ${ledger} predates retained ledger ${response.oldestLedger}`,
           );
         }
+        // Newer Stellar RPC versions omit the legacy success flag for contract
+        // events. Keep rejecting explicit failures from older RPCs.
         const events = response.events
-          .filter((event) => event.inSuccessfulContractCall)
+          .filter((event) => event.type === "contract" && event.inSuccessfulContractCall !== false)
           .map((event) => normalizeEvent(event, branch));
-        const fullPage = response.events.length >= this.pageSize;
+        // A sparse scan can return fewer events than requested and still stop
+        // thousands of ledgers before the tip. Never checkpoint past the scan.
+        const cursorLedger = requestedLedger({ cursor: response.cursor });
+        const fullPage =
+          response.events.length >= this.pageSize ||
+          (cursorLedger !== undefined && cursorLedger < BigInt(response.latestLedger));
         const checkpointLedger = fullPage
-          ? BigInt(response.events.at(-1)?.ledger ?? response.oldestLedger)
+          ? (cursorLedger ?? BigInt(response.events.at(-1)?.ledger ?? response.oldestLedger))
           : BigInt(response.latestLedger);
         return {
           events,

@@ -300,7 +300,10 @@ export class BranchWorker {
     this.#applyImmediateSafety(accumulated);
     let report: ReconciliationReport | null = null;
     for (let pass = 1; pass <= this.replayMaxPages; pass += 1) {
-      report = await this.reconciler.prepareFullReconciliation(this.branch);
+      report = await this.reconciler.prepareFullReconciliation(
+        this.branch,
+        combineEventImpacts(accumulated).troveIds,
+      );
       const replay = await this.#drain({
         cursor: drained.cursor,
         checkpointLedger: drained.checkpointLedger,

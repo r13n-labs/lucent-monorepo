@@ -87,6 +87,26 @@ describe("Soroban event classification", () => {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe("mainnet event replay", () => {
+  it("keeps scanning sparse pages and checkpoints only the ledgers already covered", async () => {
+    const cursor = `${(65933198n << 32n) + 4294967295n}-4294967295`;
+    vi.spyOn(rpc.Server.prototype, "getEvents").mockResolvedValue({
+      events: [],
+      cursor,
+      oldestLedger: 65883984,
+      latestLedger: 66004985,
+      latestLedgerCloseTime: "1000",
+      oldestLedgerCloseTime: "500",
+    });
+    const source = new StellarEventSource(new RpcPool(["http://rpc.invalid"]), 100);
+    expect(await source.readPage(branch, { startLedger: 65923199n })).toMatchObject({
+      events: [],
+      fullPage: true,
+      checkpoint: { cursor, ledger: 65933198n },
+    });
+  });
+});
+
 describe("event retention classification", () => {
   it("does not mistake a malformed page for a gap inside AggregateError", async () => {
     vi.spyOn(rpc.Server.prototype, "getEvents").mockResolvedValue({

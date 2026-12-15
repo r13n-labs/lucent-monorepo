@@ -21,6 +21,7 @@ export type BranchPolicy = {
   mintingDebtAllowed?: boolean;
   pauseGuardian?: string;
   risk: RiskParameters;
+  /** TroveManager.active_count counts all open Troves, including unsorted Zombies. */
   activeCount: bigint;
   lastZombieTrove: number | null;
   stabilityPoolDeposits?: bigint;

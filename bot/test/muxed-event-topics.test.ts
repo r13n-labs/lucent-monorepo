@@ -54,7 +54,11 @@ function rawEvent(contractId: string, topics: xdr.ScVal[], index: number) {
 }
 
 /** Serves a getEvents JSON-RPC response through the real HTTP client and SDK parser. */
-function serveEvents(events: ReturnType<typeof rawEvent>[]): void {
+function serveEvents(
+  events: (Omit<ReturnType<typeof rawEvent>, "inSuccessfulContractCall"> & {
+    inSuccessfulContractCall?: boolean;
+  })[],
+): void {
   const body = JSON.stringify({
     jsonrpc: "2.0",
     id: 1,
@@ -74,6 +78,19 @@ function serveEvents(events: ReturnType<typeof rawEvent>[]): void {
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+it("reads current RPC contract events and still ignores explicitly unsuccessful calls", async () => {
+  const event = rawEvent(
+    liquidationBranch.contracts.troveManager,
+    [symbol("trove"), symbol("updated"), nativeToScVal(2, { type: "u32" })],
+    1,
+  );
+  const { inSuccessfulContractCall: _legacy, ...current } = event;
+  serveEvents([current, { ...event, inSuccessfulContractCall: false }]);
+  const source = new StellarEventSource(new RpcPool(["http://rpc.invalid"]), 10);
+  const page = await source.readPage(liquidationBranch, { startLedger: 50n });
+  expect(page.events).toMatchObject([{ family: "trove", action: "updated", troveId: 2 }]);
+});
 
 describe("muxed contract address in an event topic", () => {
   it("is something SDK 16.4.1 scValToNative still cannot convert", () => {

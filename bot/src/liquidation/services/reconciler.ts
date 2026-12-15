@@ -41,6 +41,17 @@ async function mapConcurrent<T, U>(
   return output;
 }
 
+// A redemption removes a Zombie from SortedTroves without closing it. The
+// last-zombie pointer can clear even while a fully redeemed Trove remains open.
+function matchesOpenTroves(policy: BranchPolicy, troves: readonly LatestTrove[]): boolean {
+  const open = troves.filter((trove) => isOpenStatus(trove.status));
+  return (
+    BigInt(open.length) === policy.activeCount &&
+    (policy.lastZombieTrove === null ||
+      open.some((trove) => trove.id === policy.lastZombieTrove && trove.status === "Zombie"))
+  );
+}
+
 function report(
   kind: ReconciliationReport["kind"],
   branchId: string,
@@ -88,12 +99,20 @@ export class Reconciler {
     };
   }
 
-  async prepareFullReconciliation(branch: NormalizedBranch): Promise<ReconciliationReport> {
+  async prepareFullReconciliation(
+    branch: NormalizedBranch,
+    observedTroveIds: readonly number[] = [],
+  ): Promise<ReconciliationReport> {
     let consistencyError = "reconciliation did not run";
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const policy = await this.reader.readBranchPolicy(branch);
       const sorted = await this.reader.readSortedTroveIds(branch, this.maxTraversalNodes);
-      if (BigInt(sorted.ids.length) !== policy.activeCount) {
+      const sortedIds = new Set(sorted.ids);
+      if (
+        sortedIds.size !== sorted.ids.length ||
+        BigInt(sortedIds.size) !== sorted.declaredSize ||
+        sorted.declaredSize > policy.activeCount
+      ) {
         consistencyError =
           `active-count race on pass ${attempt}: walked ${sorted.ids.length}, ` +
           `contract reports ${policy.activeCount}`;
@@ -104,20 +123,32 @@ export class Reconciler {
         .listTroves(branch.id)
         .filter((trove) => isOpenStatus(trove.status))
         .map((trove) => trove.id);
-      const ids = new Set(sorted.ids);
+      const ids = new Set(sortedIds);
       if (policy.lastZombieTrove !== null) ids.add(policy.lastZombieTrove);
       for (const id of previousOpenIds) ids.add(id);
+      // A Trove may have opened and been fully redeemed between polls.
+      // Use events for discovery only. Re-read each status from the contract.
+      if (sorted.declaredSize < policy.activeCount) {
+        for (const id of observedTroveIds) ids.add(id);
+      }
+      if (ids.size > this.maxTraversalNodes) {
+        throw new Error(`Trove reconciliation exceeded ${this.maxTraversalNodes} IDs`);
+      }
 
-      const latest = await mapConcurrent(
-        [...ids],
-        this.readConcurrency,
-        (id): Promise<LatestTrove> => this.reader.readLatestTrove(branch, id),
-      );
-      const active = latest.filter((trove) => trove.status === "Active");
-      if (BigInt(active.length) !== policy.activeCount) {
+      const latest = await mapConcurrent([...ids], this.readConcurrency, async (id) => {
+        const trove = await this.reader.readLatestTrove(branch, id);
+        if (trove.id !== id) throw new Error(`expected Trove ${id}, received ${trove.id}`);
+        return trove;
+      });
+      if (!matchesOpenTroves(policy, latest)) {
+        const open = latest.filter((trove) => isOpenStatus(trove.status)).length;
         consistencyError =
-          `trove-state race on pass ${attempt}: fetched ${active.length} active, ` +
-          `contract reports ${policy.activeCount}`;
+          `active-count race on pass ${attempt}: fetched ${open} open, ` +
+          `contract reports ${policy.activeCount}, last zombie ${policy.lastZombieTrove}`;
+        continue;
+      }
+      if (latest.some((trove) => sortedIds.has(trove.id) !== (trove.status === "Active"))) {
+        consistencyError = `trove-state race on pass ${attempt}: sorted IDs differ from Active Troves`;
         continue;
       }
 
@@ -160,8 +191,7 @@ export class Reconciler {
 
     const policy = await this.#monitoringPolicy(branch);
     const current = this.store.listTroves(branch.id);
-    const active = current.filter((trove) => trove.status === "Active");
-    if (BigInt(active.length) !== policy.activeCount) {
+    if (policy.lastZombieTrove !== state.lastZombieTrove || !matchesOpenTroves(policy, current)) {
       return this.prepareFullReconciliation(branch);
     }
 
@@ -202,7 +232,7 @@ export class Reconciler {
         state.executionBlockedReason === null &&
         state.shutdown !== true)
     ) {
-      return this.prepareFullReconciliation(branch);
+      return this.prepareFullReconciliation(branch, impact.troveIds);
     }
 
     const policy = await this.reader.readBranchPolicy(branch);
@@ -213,13 +243,11 @@ export class Reconciler {
       this.reader.readLatestTrove(branch, id),
     );
     for (const trove of refreshed) current.set(trove.id, trove);
-
-    const activeCount = [...current.values()].filter((trove) => trove.status === "Active").length;
-    if (BigInt(activeCount) !== policy.activeCount) {
-      return this.prepareFullReconciliation(branch);
-    }
-    if (policy.lastZombieTrove !== null && !current.has(policy.lastZombieTrove)) {
-      return this.prepareFullReconciliation(branch);
+    if (
+      policy.lastZombieTrove !== state.lastZombieTrove ||
+      !matchesOpenTroves(policy, [...current.values()])
+    ) {
+      return this.prepareFullReconciliation(branch, impact.troveIds);
     }
 
     const observedAt = new Date().toISOString();
