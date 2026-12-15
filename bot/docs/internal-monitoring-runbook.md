@@ -70,8 +70,17 @@ The overlay replaces the watch list. Preserve any additional watched accounts an
 a new database filename if the scope changes. Keep the old file, WAL and outbox intact.
 
 From `bot/`, keep the production Compose project name, deployment mount and monitor
-environment file. Use the same two Compose files on subsequent deployments. Check
-that the new filename is unused on first rollout. With an empty `MONITOR_EVENT_START_LEDGER`,
+environment file. Use the same Compose files on subsequent deployments. If the running
+monitor also uses host-local overrides, such as one that joins the keepers' Docker networks,
+pass them too, before the overlay. Without them the monitor cannot reach the keepers and
+reports all of them as failed. List the files the running container was started with:
+
+```sh
+docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' \
+  <operations-monitor container>
+```
+
+Check that the new filename is unused on first rollout. With an empty `MONITOR_EVENT_START_LEDGER`,
 coverage starts at the first successful poll. For retained history, choose a start ledger
 before initializing the new file and review the resulting notification backlog.
 
