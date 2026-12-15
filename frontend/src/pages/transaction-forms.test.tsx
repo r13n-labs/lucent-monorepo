@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { LatestTroveView } from "@/adapters/query.ts";
@@ -62,7 +62,7 @@ afterEach(cleanup);
 beforeEach(() => {
   vi.resetAllMocks();
   protocol.wallet.sp = { compoundedDeposit: 100n * unit, stashedCollateral: unit, canClaimStashed: false };
-  for (const method of [mock.adjust, mock.provide, mock.withdraw, mock.claim, mock.redeem, mock.open]) {
+  for (const method of [mock.adjust, mock.close, mock.provide, mock.withdraw, mock.claim, mock.redeem, mock.open]) {
     method.mockResolvedValue({ result: { id: 3 } });
   }
   mock.submit.mockResolvedValue({ hash: "receipt", result: { id: 4 } });
@@ -142,6 +142,45 @@ describe("transaction forms", () => {
     await user.click(tab("Close"));
     expect(button("Simulate").disabled).toBe(true);
     expect(mock.close).not.toHaveBeenCalled();
+  });
+
+  // The app refetches every 30 seconds and debt accrues continuously.
+  const accrue = (interest: bigint) => ({ ...vault, entireDebt: vault.entireDebt + interest, accruedInterest: interest });
+
+  it("keeps a close review when a background refresh adds interest", async () => {
+    const user = userEvent.setup();
+    const view = render(<VaultActionPanel vault={vault} ctx={ctx} />);
+    await user.click(tab("Close"));
+    await user.click(button("Simulate"));
+    view.rerender(<VaultActionPanel vault={accrue(243n)} ctx={ctx} />);
+    expect(button("Confirm close in wallet").disabled).toBe(false);
+  });
+
+  it("keeps a full repayment review until interest exceeds the signed allowance", async () => {
+    const user = userEvent.setup();
+    const view = render(<VaultActionPanel vault={vault} ctx={ctx} />);
+    await user.click(tab("Repay"));
+    await user.click(screen.getByRole("button", { name: /Use maximum/ }));
+    await user.click(button("Simulate"));
+    expect(mock.close).toHaveBeenCalledWith(protocol.config, "owner", 2, vault.entireDebt + 100_000n);
+    view.rerender(<VaultActionPanel vault={accrue(100_000n)} ctx={ctx} />);
+    expect(button("Confirm close in wallet").disabled).toBe(false);
+    view.rerender(<VaultActionPanel vault={accrue(100_001n)} ctx={ctx} />);
+    expect(confirm().disabled).toBe(true);
+  });
+
+  it("finishes a close that confirms after a background refresh", async () => {
+    const user = userEvent.setup();
+    let land!: (receipt: unknown) => void;
+    mock.submit.mockReturnValue(new Promise((resolve) => { land = resolve; }));
+    const view = render(<VaultActionPanel vault={vault} ctx={ctx} />);
+    await user.click(tab("Close"));
+    await user.click(button("Simulate"));
+    await user.click(button("Confirm close in wallet"));
+    await user.click(button("Close vault in wallet"));
+    view.rerender(<VaultActionPanel vault={accrue(243n)} ctx={ctx} />);
+    await act(async () => { land({ hash: "receipt", result: null }); });
+    expect(mock.navigate).toHaveBeenCalledWith("/vaults/xlm");
   });
 
   it("allows closure of the last vault after shutdown", async () => {

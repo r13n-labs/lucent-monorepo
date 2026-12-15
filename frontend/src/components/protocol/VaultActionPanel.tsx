@@ -28,6 +28,9 @@ function minBigint(a: bigint, b: bigint): bigint {
   return a < b ? a : b;
 }
 
+/** 0.01 starUSD of headroom for interest that accrues before a close lands. */
+const CLOSE_INTEREST_ALLOWANCE = 100_000n;
+
 type Mode = VaultManageMode;
 
 const modeAction: Record<Mode, ProtocolAction> = {
@@ -57,7 +60,7 @@ export function VaultActionPanel({
   const [maxFee, setMaxFee] = useState("");
   // Full precision plus 0.01 starUSD for interest accrued before inclusion;
   // the contract refunds any unused amount.
-  const closeNeeded = vault.entireDebt + 100_000n;
+  const closeNeeded = vault.entireDebt + CLOSE_INTEREST_ALLOWANCE;
   const [customCloseMax, setCloseMax] = useState<string | null>(null);
   const closeMax = customCloseMax ?? formatToken(closeNeeded);
 
@@ -115,20 +118,23 @@ export function VaultActionPanel({
   const parsed = parseAction();
 
   // adjust_trove cannot repay everything (minimum debt), so a full repayment
-  // from the Repay tab closes the vault instead.
+  // from the Repay tab closes the vault instead. Debt grows on every refresh, so
+  // a full amount entered earlier still counts while the allowance covers it.
   const closes =
     currentMode === "close" ||
-    (currentMode === "repay" && !("error" in parsed) && parsed.amount >= vault.entireDebt);
+    (currentMode === "repay" && !("error" in parsed) && parsed.amount + CLOSE_INTEREST_ALLOWANCE >= vault.entireDebt);
 
   const action = closes ? "close_vault" : modeAction[currentMode];
   const reason = actionUnavailableReason(action, ctx);
   const partialBelowMinimum = currentMode === "repay" && !closes && !("error" in parsed)
     && branch && vault.entireDebt - parsed.amount < branch.minDebt;
   const blocked = !owner || Boolean(reason) || Boolean(partialBelowMinimum) || "error" in parsed;
+  // Only what the user chose: keying on the live debt would discard a close
+  // review on every background refresh.
   const flow = useTxFlow(refresh, [
     vault.id, vault.status, vault.owner, vault.batchManager, vault.annualInterestRate.toString(),
     currentMode, action, amount, rate, maxFee,
-    currentMode === "close" ? closeMax : closes ? closeNeeded.toString() : null, blocked,
+    currentMode === "close" ? customCloseMax : null, blocked,
   ]);
 
   if (!config || !address) {
