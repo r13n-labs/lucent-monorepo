@@ -202,11 +202,10 @@ The TroveNFT collection metadata defaults to `Lucent XLM Trove`,
 `LUCENTXLM`, and `https://testnet.lucent.money/troves/xlm/`. Review these
 values before deployment because this release does not expose an admin
 metadata mutation. Deployment also creates the on-chain `trove_nft_renderer`
-and binds it with `set_renderer` after the BranchManager roles are bound
-(`set_renderer` rejects a renderer whose BranchManager does not name this
-TroveNFT), so `token_uri` returns the rendered card. The base URI is the
-fallback for an unbound collection and for any read where the trove lookup or
-the renderer fails.
+and binds it with the admin-only `set_renderer`. Before binding or replacing a
+renderer, check its `branch_manager()` against the intended branch and confirm
+that the branch's `roles().trove_nft` matches the NFT. The contract checks the
+Wasm address only. Run `verify.sh` against the updated deployment record.
 
 ### Mainnet deployment flow
 
@@ -428,13 +427,13 @@ Its collection name and symbol are display labels. With the renderer bound,
 trove's live state, with the SVG card inline; no metadata host is needed.
 Without a renderer it appends the decimal trove ID to the collection base URI
 (for example, a base ending in `/troves/xlm/` produces `/troves/xlm/1`), so
-keep a trailing slash; the same URI is served if the trove lookup or the
-renderer fails. Authoritative ownership, debt, and collateral remain in
-the contracts. A deployment recorded before the renderer needs the timelocked
-TroveNFT, TroveManager (batched troves report their batch rate from
-`latest_trove`) and BranchManager (`trove_nft` view) upgrades, a renderer
-deployed with `--branch-manager`, and an admin `set_renderer` call; record the
-renderer as `.contracts.trove_nft_renderer` so `verify.sh` checks the binding.
+keep a trailing slash. With a renderer configured, lookup and rendering errors
+propagate to the caller. Wallets can display a placeholder on failure.
+Ownership, debt and collateral remain authoritative on-chain. For older
+deployments, use the timelocked upgrade process. Ensure TroveManager reports
+the effective batch rate before upgrading TroveNFT. Deploy the renderer with
+`--branch-manager` and bind it as admin. Record the renderer as
+`.contracts.trove_nft_renderer` so `verify.sh` checks the binding.
 
 The currently reviewed build toolchain is Stellar CLI 27.0.0, Rust 1.95.0, and
 Cargo 1.95.0. Changing any of them requires a new artifact review. Structured

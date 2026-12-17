@@ -8,7 +8,6 @@
 //! ownership change.
 
 use protocol_shared::{
-    branch::BranchManagerClient,
     nft::{TroveNftRendererClient, TroveTransferReceiverClient},
     troves::TroveManagerClient,
     upgradeable::{self, PendingUpgrade, UpgradeError},
@@ -135,42 +134,6 @@ fn require_trove_manager(env: &Env, operator: &Address) -> Result<(), Error> {
     Ok(())
 }
 
-fn rendered_token_uri(env: &Env, token_id: u32, owner: &Address) -> Option<String> {
-    let renderer = env
-        .storage()
-        .instance()
-        .get::<_, Address>(&DataKey::Renderer)?;
-    let trove_manager = roles(env).ok()?.trove_manager;
-    // TroveManager reports a batched trove with its batch's rate.
-    let trove = TroveManagerClient::new(env, &trove_manager)
-        .try_latest_trove(&token_id)
-        .ok()?
-        .ok()?;
-    TroveNftRendererClient::new(env, &renderer)
-        .try_token_uri(&token_id, owner, &trove)
-        .ok()?
-        .ok()
-}
-
-/// The renderer's BranchManager must name this NFT, so a renderer built for
-/// another branch cannot show that branch's price and risk limits here.
-fn renderer_belongs_here(env: &Env, renderer: &Address) -> bool {
-    if !valid_wasm(env, renderer) {
-        return false;
-    }
-    let Some(branch_manager) = TroveNftRendererClient::new(env, renderer)
-        .try_branch_manager()
-        .ok()
-        .and_then(Result::ok)
-    else {
-        return false;
-    };
-    matches!(
-        BranchManagerClient::new(env, &branch_manager).try_trove_nft(),
-        Ok(Ok(nft)) if nft == env.current_contract_address()
-    )
-}
-
 fn valid_wasm(env: &Env, address: &Address) -> bool {
     matches!(address.executable(), Some(Executable::Wasm(_)))
         && *address != env.current_contract_address()
@@ -264,14 +227,26 @@ impl ContractOverrides for TroveNftOverrides {
     }
 
     /// With a renderer set, the metadata is built on-chain from the trove's
-    /// latest state on every read. Without one, or if the trove read or the
-    /// renderer fails, it is `base_uri + token_id`: presentation must never
-    /// make an existing token unreadable.
+    /// latest state on every read; otherwise it is `base_uri + token_id`.
     fn token_uri(env: &Env, token_id: u32) -> String {
         let owner = Base::owner_of(env, token_id);
         extend_owner_and_balance(env, token_id, &owner);
         extend_instance(env);
-        rendered_token_uri(env, token_id, &owner).unwrap_or_else(|| Base::token_uri(env, token_id))
+        let Some(renderer) = env
+            .storage()
+            .instance()
+            .get::<_, Address>(&DataKey::Renderer)
+        else {
+            return Base::token_uri(env, token_id);
+        };
+        let trove_manager = TroveManagerClient::new(
+            env,
+            &roles(env)
+                .unwrap_or_else(|error| panic_with_error!(env, error))
+                .trove_manager,
+        );
+        let trove = trove_manager.latest_trove(&token_id);
+        TroveNftRendererClient::new(env, &renderer).token_uri(&token_id, &owner, &trove)
     }
 }
 
@@ -413,11 +388,10 @@ impl TroveNft {
     }
 
     /// Admin-only: the on-chain metadata renderer `token_uri` delegates to,
-    /// like Ebisu's `updateMetadataNFT`. It only affects presentation. The
-    /// renderer's BranchManager must already be bound and name this NFT.
+    /// like Ebisu's `updateMetadataNFT`. It only affects presentation.
     pub fn set_renderer(env: Env, admin: Address, renderer: Address) -> Result<(), Error> {
         require_admin(&env, &admin)?;
-        if !renderer_belongs_here(&env, &renderer) {
+        if !valid_wasm(&env, &renderer) {
             return Err(Error::InvalidRenderer);
         }
         env.storage().instance().set(&DataKey::Renderer, &renderer);

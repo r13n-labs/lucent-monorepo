@@ -71,8 +71,8 @@ Measured against mainnet limits and fees (Protocol 29):
 - The renderer has no admin and no state beyond its branch manager. To change
   the card, deploy a new renderer and call `set_renderer` again.
 - Keep the instance and code alive like every other contract (`extend_ttl`,
-  `scripts/mainnet/ttl.py`); if archived, TroveNFT serves `base_uri + id`
-  until it is restored.
+  `scripts/mainnet/ttl.py`). If the renderer is unavailable, metadata reads
+  can fail until it is restored. Clients can show a placeholder meanwhile.
 
 ## Verification
 

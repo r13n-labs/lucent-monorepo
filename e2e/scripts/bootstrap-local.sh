@@ -475,7 +475,6 @@ invoke_admin_step trove_nft_bound "$TROVE_NFT" bind_roles \
   --admin "$ADMIN_ADDRESS" --value "$TROVE_NFT_ROLES"
 invoke_admin_step branch_manager_bound "$BRANCH_MANAGER" bind_roles \
   --admin-address "$ADMIN_ADDRESS" --value "$BRANCH_ROLES"
-# The renderer check needs the BranchManager to name the Trove NFT.
 invoke_admin_step trove_nft_renderer_set "$TROVE_NFT" set_renderer \
   --admin "$ADMIN_ADDRESS" --renderer "$TROVE_NFT_RENDERER"
 invoke_admin_step borrower_operations_bound "$BORROWER_OPERATIONS" bind_components \

@@ -89,47 +89,12 @@ struct RenderRequest {
     trove: LatestTrove,
 }
 
-/// Answers `trove_nft` like a bound BranchManager; unbound, it fails.
-#[contract]
-struct MockBranchManager;
-
-#[contractimpl]
-impl MockBranchManager {
-    pub fn __constructor(env: Env, trove_nft: Option<Address>) {
-        if let Some(trove_nft) = trove_nft {
-            env.storage()
-                .instance()
-                .set(&Symbol::new(&env, "trove_nft"), &trove_nft);
-        }
-    }
-
-    pub fn trove_nft(env: Env) -> Address {
-        env.storage()
-            .instance()
-            .get(&Symbol::new(&env, "trove_nft"))
-            .expect("roles not bound")
-    }
-}
-
 /// Records what TroveNFT passes and returns a fixed document.
 #[contract]
 struct MockRenderer;
 
 #[contractimpl]
 impl MockRenderer {
-    pub fn __constructor(env: Env, branch_manager: Address) {
-        env.storage()
-            .instance()
-            .set(&Symbol::new(&env, "branch_manager"), &branch_manager);
-    }
-
-    pub fn branch_manager(env: Env) -> Address {
-        env.storage()
-            .instance()
-            .get(&Symbol::new(&env, "branch_manager"))
-            .unwrap()
-    }
-
     pub fn token_uri(env: Env, token_id: u32, owner: Address, trove: LatestTrove) -> String {
         if fails(&env) {
             panic!("render failed");
@@ -148,12 +113,6 @@ impl MockRenderer {
     pub fn request(env: Env) -> Option<RenderRequest> {
         env.storage().instance().get(&Symbol::new(&env, "request"))
     }
-}
-
-/// A renderer whose BranchManager names `trove_nft`.
-fn deploy_renderer(env: &Env, trove_nft: Option<&Address>) -> Address {
-    let branch_manager = env.register(MockBranchManager, (trove_nft.cloned(),));
-    env.register(MockRenderer, (branch_manager,))
 }
 
 #[contracttype]
@@ -592,7 +551,7 @@ fn renderer_is_admin_only_and_builds_token_uri_from_live_trove_state() {
     let client = TroveNftClient::new(env, &fixture.nft);
     let owner = account(env);
     MockTroveManagerClient::new(env, &fixture.trove_manager).mint(&fixture.nft, &owner, &42);
-    let renderer = deploy_renderer(env, Some(&fixture.nft));
+    let renderer = env.register(MockRenderer, ());
 
     assert_eq!(client.renderer(), None);
     assert_eq!(
@@ -603,15 +562,7 @@ fn renderer_is_admin_only_and_builds_token_uri_from_live_trove_state() {
         client.try_set_renderer(&account(env), &renderer),
         Err(Ok(Error::NotAdmin))
     );
-    // Not a contract, the NFT itself, a renderer for another branch's NFT,
-    // and one whose BranchManager has no roles bound yet.
-    let other_nft = deploy_nft(env, &fixture.admin);
-    for invalid in [
-        account(env),
-        fixture.nft.clone(),
-        deploy_renderer(env, Some(&other_nft)),
-        deploy_renderer(env, None),
-    ] {
+    for invalid in [account(env), fixture.nft.clone()] {
         assert_eq!(
             client.try_set_renderer(&fixture.admin, &invalid),
             Err(Ok(Error::InvalidRenderer))
@@ -662,21 +613,20 @@ fn renderer_is_admin_only_and_builds_token_uri_from_live_trove_state() {
 }
 
 #[test]
-fn token_uri_falls_back_to_base_uri_when_rendering_fails() {
+fn token_uri_propagates_render_and_trove_read_errors() {
     let fixture = setup();
     let env = &fixture.env;
     let client = TroveNftClient::new(env, &fixture.nft);
     MockTroveManagerClient::new(env, &fixture.trove_manager).mint(&fixture.nft, &account(env), &42);
-    let renderer = deploy_renderer(env, Some(&fixture.nft));
+    let renderer = env.register(MockRenderer, ());
     client.set_renderer(&fixture.admin, &renderer);
-    let fallback = String::from_str(env, "https://test.lucent.money/trove/42");
 
     set_fails(env, &renderer, true);
-    assert_eq!(client.token_uri(&42), fallback);
+    assert!(client.try_token_uri(&42).is_err());
 
     set_fails(env, &renderer, false);
     set_fails(env, &fixture.trove_manager, true);
-    assert_eq!(client.token_uri(&42), fallback);
+    assert!(client.try_token_uri(&42).is_err());
     assert_eq!(MockRendererClient::new(env, &renderer).request(), None);
 
     set_fails(env, &fixture.trove_manager, false);
@@ -690,10 +640,7 @@ fn token_uri_falls_back_to_base_uri_when_rendering_fails() {
 fn token_uri_still_requires_an_existing_token_with_a_renderer() {
     let fixture = setup();
     let client = TroveNftClient::new(&fixture.env, &fixture.nft);
-    client.set_renderer(
-        &fixture.admin,
-        &deploy_renderer(&fixture.env, Some(&fixture.nft)),
-    );
+    client.set_renderer(&fixture.admin, &fixture.env.register(MockRenderer, ()));
     assert!(client.try_token_uri(&7).is_err());
 }
 
@@ -717,7 +664,7 @@ fn set_renderer_uses_real_contract_admin_authority() {
     let impostor = env.register(AdminProxy, ());
     let nft = deploy_nft(&env, &admin);
     let client = TroveNftClient::new(&env, &nft);
-    let renderer = deploy_renderer(&env, Some(&nft));
+    let renderer = env.register(MockRenderer, ());
     env.set_auths(&[]);
 
     // The admin address without its authorization.

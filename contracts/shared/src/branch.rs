@@ -25,7 +25,6 @@ pub trait BranchManagerInterface {
     fn fetch_price(env: Env) -> PriceFetch;
     fn matches_components(env: Env, components: CoreComponents) -> bool;
     fn risk_parameters(env: Env) -> RiskParameters;
-    fn trove_nft(env: Env) -> Address;
     fn bootstrapping(env: Env) -> bool;
     fn pause_minting_debt(env: Env, authority: Address);
     fn unpause_minting_debt(env: Env, authority: Address);

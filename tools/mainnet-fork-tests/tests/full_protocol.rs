@@ -685,7 +685,6 @@ fn setup_sources(shared: Option<&Fixture>, dual: bool, inject_failures: bool) ->
             sorted_troves: sorted_troves.clone(),
         }
     );
-    // The renderer check needs the BranchManager to name the Trove NFT.
     let _: () = invoke!(
         &env,
         &trove_nft,

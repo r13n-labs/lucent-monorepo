@@ -45,10 +45,8 @@ pub trait TroveTransferReceiverInterface {
 
 /// On-chain metadata renderer bound to a Trove NFT, in the role of Ebisu's
 /// `MetadataNFT`. The NFT passes the token's current owner and latest trove
-/// state; the renderer returns the complete `token_uri`. Its BranchManager
-/// must name the Trove NFT it is bound to.
+/// state; the renderer returns the complete `token_uri`.
 #[contractclient(name = "TroveNftRendererClient")]
 pub trait TroveNftRendererInterface {
-    fn branch_manager(env: Env) -> Address;
     fn token_uri(env: Env, token_id: u32, owner: Address, trove: LatestTrove) -> String;
 }

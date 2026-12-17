@@ -923,12 +923,6 @@ impl BranchManager {
         roles(&env)
     }
 
-    /// The branch's Trove NFT, so a metadata renderer bound to it can be
-    /// checked against this branch.
-    pub fn trove_nft(env: Env) -> Result<Address, Error> {
-        Ok(roles(&env)?.trove_nft)
-    }
-
     pub fn version() -> u32 {
         CONTRACT_VERSION
     }
